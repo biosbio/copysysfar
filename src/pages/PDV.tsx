@@ -51,14 +51,33 @@ export default function PDV() {
         .eq("tenant_id", user.tenantId).eq("is_active", true).order("name"),
       supabase.from("inventory_balances").select("product_id,on_hand")
         .eq("tenant_id", user.tenantId).eq("store_id", user.lojaId),
-    ]).then(([productResult, balanceResult]) => {
+      supabase.from("inventory_lot_balances").select("product_id,lot_id,on_hand")
+        .eq("tenant_id", user.tenantId).eq("store_id", user.lojaId),
+      supabase.from("product_lots").select("id,expiry_date")
+        .eq("tenant_id", user.tenantId),
+    ]).then(([productResult, balanceResult, lotBalanceResult, lotResult]) => {
       if (!active) return;
-      if (productResult.error || balanceResult.error) {
+      if (productResult.error || balanceResult.error || lotBalanceResult.error || lotResult.error) {
         setLoadError(true);
         setProducts([]);
       } else {
         const stock = new Map((balanceResult.data ?? []).map((balance) => [balance.product_id, balance.on_hand]));
-        setProducts((productResult.data ?? []).map((product) => ({ ...product, on_hand: stock.get(product.id) ?? 0 })) as Product[]);
+        const lotsById = new Map((lotResult.data ?? []).map((lot) => [lot.id, lot.expiry_date]));
+        const batchStock = new Map<string, number>();
+        const unexpiredBatchStock = new Map<string, number>();
+        const today = new Date().toISOString().slice(0, 10);
+        for (const balance of lotBalanceResult.data ?? []) {
+          batchStock.set(balance.product_id, (batchStock.get(balance.product_id) ?? 0) + balance.on_hand);
+          if ((lotsById.get(balance.lot_id) ?? "") >= today) {
+            unexpiredBatchStock.set(balance.product_id, (unexpiredBatchStock.get(balance.product_id) ?? 0) + balance.on_hand);
+          }
+        }
+        setProducts((productResult.data ?? []).map((product) => {
+          const totalStock = stock.get(product.id) ?? 0;
+          const allBatchStock = batchStock.get(product.id) ?? 0;
+          const validBatchStock = unexpiredBatchStock.get(product.id) ?? 0;
+          return { ...product, on_hand: Math.max(0, totalStock - allBatchStock) + validBatchStock };
+        }) as Product[]);
         setLoadError(false);
       }
       setLoadedScope(scope);

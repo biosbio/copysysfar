@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { Box, LayoutDashboard, LogOut, Package, Shield, Store, UserRound } from "lucide-react";
+import { Box, LayoutDashboard, LogOut, Package, ReceiptText, Shield, Store, UserRound } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { UserProvider } from "../contexts/UserProvider";
 import { ToastProvider } from "../contexts/ToastProvider";
@@ -15,6 +15,7 @@ import CadastroLoja from "./CadastroLoja";
 import CadastroProduto from "./CadastroProduto";
 import Onboarding from "./Onboarding";
 import Gestao from "./Gestao";
+import Vendas from "./Vendas";
 
 const baseNavItems = [
   { to: "/app", label: "Painel", icon: LayoutDashboard, end: true },
@@ -31,6 +32,9 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
   const [signingOut, setSigningOut] = useState(false);
   const navItems = [
     ...baseNavItems,
+    ...(user.role && ["owner", "admin", "manager", "pharmacist", "cashier"].includes(user.role)
+      ? [{ to: "/app/vendas", label: "Vendas", icon: ReceiptText, end: false }]
+      : []),
     ...(user.isPlatformAdmin
       ? [{ to: "/app/gestao", label: "Admin Geral", icon: Shield, end: false }]
       : user.role === "owner" || user.role === "admin"
@@ -87,6 +91,9 @@ function AppRoutes() {
     "/app/produtos": <CadastroProduto />,
     "/app/lojas/nova": <CadastroLoja />,
     "/app/pdv": <PDV />,
+    "/app/vendas": ["owner", "admin", "manager", "pharmacist", "cashier"].includes(user.role ?? "")
+      ? <Vendas />
+      : <Navigate replace to="/app" />,
     "/app/perfil": <Perfil />,
     "/app/gestao": (user.isPlatformAdmin || user.role === "owner" || user.role === "admin")
       ? <Gestao />

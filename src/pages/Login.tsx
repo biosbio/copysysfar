@@ -22,16 +22,18 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [modo, setModo] = useState<"login" | "cadastro">("login");
+  const [modo, setModo] = useState<"login" | "cadastro" | "recuperar" | "redefinir">("login");
   const [submitting, setSubmitting] = useState(false);
   const user = useUser();
   const navigate = useNavigate();
   const location = useLocation();
+  const recoveryLink = new URLSearchParams(location.search).get("mode") === "redefinir";
+  const activeMode = recoveryLink ? "redefinir" : modo;
   const { toast } = useToast();
   const returnTo = (location.state as LoginLocationState | null)?.from?.pathname ?? "/app";
 
   if (user.loading) return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Carregando…</div>;
-  if (user.uid) return <Navigate replace to={returnTo} />;
+  if (user.uid && activeMode !== "redefinir") return <Navigate replace to={returnTo} />;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,7 +43,22 @@ export default function Login() {
     }
     setSubmitting(true);
     try {
-      if (modo === "login") {
+      if (activeMode === "recuperar") {
+        const redirectTo = new URL("/login?mode=redefinir", window.location.origin).toString();
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+        if (error) throw error;
+        toast("Verifique seu e-mail", { description: "Se este endereço estiver cadastrado, enviaremos um link para redefinir a senha.", variant: "success" });
+        setSubmitting(false);
+        return;
+      }
+      if (activeMode === "redefinir") {
+        const { error } = await supabase.auth.updateUser({ password: senha });
+        if (error) throw error;
+        toast("Senha atualizada", { description: "Sua nova senha já pode ser usada para entrar.", variant: "success" });
+        navigate("/app", { replace: true });
+        return;
+      }
+      if (activeMode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
         if (error) throw error;
       } else {
@@ -88,38 +105,40 @@ export default function Login() {
           </Link>
           <div className="mb-8 lg:mb-10">
             <span className="mb-5 inline-flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 lg:hidden"><Pill aria-hidden="true" size={23} /></span>
-            <p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">{modo === "login" ? "Bem-vindo de volta" : "Crie seu acesso"}</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{modo === "login" ? "Entre na sua conta" : "Cadastre sua conta"}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{modo === "login" ? "Use seu e-mail e senha cadastrados." : "Crie um acesso para começar a configurar sua operação."}</p>
+            <p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">{activeMode === "login" ? "Bem-vindo de volta" : activeMode === "cadastro" ? "Crie seu acesso" : activeMode === "recuperar" ? "Recuperar acesso" : "Nova senha"}</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{activeMode === "login" ? "Entre na sua conta" : activeMode === "cadastro" ? "Cadastre sua conta" : activeMode === "recuperar" ? "Redefina sua senha" : "Escolha outra senha"}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">{activeMode === "login" ? "Use seu e-mail e senha cadastrados." : activeMode === "cadastro" ? "Crie um acesso para começar a configurar sua operação." : activeMode === "recuperar" ? "Enviaremos um link seguro para o seu endereço de e-mail." : "Defina uma senha nova para sua conta."}</p>
           </div>
 
           <form className="space-y-5" onSubmit={handleSubmit}>
-            {modo === "cadastro" && (
+            {activeMode === "cadastro" && (
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="display-name">Nome</label>
                 <input autoComplete="name" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="display-name" onChange={(event) => setDisplayName(event.target.value)} placeholder="Seu nome" value={displayName} />
               </div>
             )}
-            <div>
+            {activeMode !== "redefinir" && <div>
               <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="email">E-mail</label>
-              <input autoComplete="email" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="email" onChange={(event) => setEmail(event.target.value)} placeholder="voce@farmacia.com.br" required type="email" value={email} />
-            </div>
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="password">Senha</label>
-              <input autoComplete={modo === "login" ? "current-password" : "new-password"} className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="password" minLength={6} onChange={(event) => setSenha(event.target.value)} placeholder="Mínimo de 6 caracteres" required type="password" value={senha} />
-            </div>
+              <input autoComplete="email" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="email" onChange={(event) => setEmail(event.target.value)} placeholder="voce@farmacia.com" required type="email" value={email} />
+            </div>}
+            {activeMode !== "recuperar" && <div>
+              <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="password">{activeMode === "redefinir" ? "Nova senha" : "Senha"}</label>
+              <input autoComplete={activeMode === "login" ? "current-password" : "new-password"} className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="password" minLength={activeMode === "redefinir" ? 8 : 6} onChange={(event) => setSenha(event.target.value)} placeholder={activeMode === "redefinir" ? "Mínimo de 8 caracteres" : "Mínimo de 6 caracteres"} required type="password" value={senha} />
+            </div>}
             <button className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60" disabled={submitting} type="submit">
               {submitting && <LoaderCircle aria-hidden="true" className="animate-spin" size={17} />}
-              {submitting ? "Aguarde…" : modo === "login" ? "Entrar" : "Criar conta"}
+              {submitting ? "Aguarde…" : activeMode === "login" ? "Entrar" : activeMode === "cadastro" ? "Criar conta" : activeMode === "recuperar" ? "Enviar link de recuperação" : "Salvar nova senha"}
             </button>
           </form>
 
           <p className="mt-7 text-center text-sm text-slate-600">
-            {modo === "login" ? "Ainda não tem uma conta?" : "Já possui uma conta?"}{" "}
-            <button className="font-bold text-emerald-800 hover:underline" onClick={() => setModo((current) => current === "login" ? "cadastro" : "login")} type="button">
-              {modo === "login" ? "Cadastre-se" : "Entrar"}
-            </button>
+            {activeMode === "login" ? "Ainda não tem uma conta?" : activeMode === "cadastro" ? "Já possui uma conta?" : "Lembrou da senha?"}{" "}
+            <button className="font-bold text-emerald-800 hover:underline" onClick={() => {
+              if (activeMode === "redefinir") navigate("/login", { replace: true });
+              setModo(activeMode === "login" ? "cadastro" : "login");
+            }} type="button">{activeMode === "login" ? "Cadastre-se" : "Entrar"}</button>
           </p>
+          {activeMode === "login" && <p className="mt-3 text-center"><button className="text-sm font-semibold text-emerald-800 hover:underline" onClick={() => setModo("recuperar")} type="button">Esqueceu a senha?</button></p>}
           <p className="mt-8 text-center text-xs text-slate-400">Ao continuar, você concorda com os termos de uso e a política de privacidade.</p>
         </div>
       </section>

@@ -15,6 +15,10 @@
 - `inventory_balances` mantém o saldo atual por produto/loja; `adjust_inventory_stock` exige papel de gestão e motivo, impede saldo negativo e grava movimento e auditoria na mesma transação.
 - O PDV consulta o catálogo e o saldo da loja; `complete_sale` grava itens e pagamento manual, troco em dinheiro, movimento de stock e auditoria atomicamente. `terminal_id` + `operation_id` tornam a repetição idempotente.
 - Formas suportadas na venda: dinheiro, cartão, Orange Money e Mobile Money. O aplicativo registra a confirmação do vendedor, não processa nem verifica a transação externa.
+- Receções de lote validam código, validade, quantidade e custo; `inventory_lot_balances` acompanha o saldo por lote/loja. O PDV consome primeiro o lote válido com vencimento mais próximo e não vende lotes vencidos.
+- Baixas de lote mantêm o saldo por lote e o saldo agregado sincronizados; ajustes gerais não podem reduzir o total abaixo das unidades ainda atribuídas a lotes.
+- O histórico de vendas consulta apenas a loja da sessão, com itens, lote rastreável e confirmação/pagamento. A tela não substitui relatórios agregados.
+- A tela de login permite pedir recuperação por email e atualizar senha através da sessão de recuperação do Supabase Auth.
 - `product-images` aceita imagens privadas JPG/PNG/WebP até 2 MB; a pasta do objeto identifica o tenant e as políticas controlam leitura e gravação.
 - Verificação local das contas demo: seis logins, doze produtos visíveis apenas no tenant autenticado e URLs assinadas para todas as imagens.
 
@@ -29,6 +33,9 @@
 - [ ] Revisão/testes de autorização de todas as tabelas e operações de escrita entre tenants.
 - [x] Ajuste de stock com motivo, proteção contra saldo negativo e auditoria.
 - [x] Venda, pagamento manual e baixa de stock persistidos em RPC transacional idempotente.
+- [x] Lotes por loja, validade, alerta visual e baixa por FEFO.
+- [x] Histórico de vendas com filtros de período e detalhe por loja.
+- [x] Recuperação de palavra-passe pelo Supabase Auth.
 - [ ] Operação offline do PDV e reconciliação de stock após sincronização.
 - [ ] Limites de frequência para autenticação e recuperação de acesso.
 - [ ] Revisão de backups, restauro, cabeçalhos de segurança e política de privacidade antes de produção.

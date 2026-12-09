@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Boxes, ImagePlus, PackagePlus, RefreshCw } from "lucide-react";
+import { Boxes, CalendarClock, ImagePlus, PackagePlus, RefreshCw } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { useToast } from "../hooks/useToast";
 import { supabase } from "../lib/supabase";
@@ -10,6 +10,7 @@ const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const formatCurrency = (value: number) => new Intl.NumberFormat("fr-FR", {
   style: "currency", currency: "XOF", maximumFractionDigits: 0,
 }).format(value);
+const expiryDays = (expiry: string) => Math.ceil((new Date(`${expiry}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000);
 
 type Product = {
   id: string;
@@ -20,6 +21,7 @@ type Product = {
   image_path: string | null;
   image_url: string | null;
 };
+type Lot = { id: string; lot_code: string; expiry_date: string; purchase_price_xof: number; on_hand: number };
 
 export default function CadastroProduto() {
   const user = useUser();
@@ -37,6 +39,10 @@ export default function CadastroProduto() {
   const [reloadKey, setReloadKey] = useState(0);
   const [adjustments, setAdjustments] = useState<Record<string, { delta: string; reason: string }>>({});
   const [adjustingProduct, setAdjustingProduct] = useState<string | null>(null);
+  const [lotsByProduct, setLotsByProduct] = useState<Record<string, Lot[]>>({});
+  const [lotReceipts, setLotReceipts] = useState<Record<string, { code: string; expiry: string; quantity: string; cost: string }>>({});
+  const [lotAdjustments, setLotAdjustments] = useState<Record<string, { delta: string; reason: string }>>({});
+  const [savingLot, setSavingLot] = useState<string | null>(null);
 
   const canManage = user.role === "owner" || user.role === "admin" || user.role === "manager";
   const scope = user.tenantId && user.lojaId ? `${user.tenantId}:${user.lojaId}` : null;
@@ -54,17 +60,29 @@ export default function CadastroProduto() {
         .eq("tenant_id", user.tenantId).eq("is_active", true).order("name"),
       supabase.from("inventory_balances").select("product_id,on_hand")
         .eq("tenant_id", user.tenantId).eq("store_id", user.lojaId),
-    ]).then(async ([productResult, movementResult]) => {
+      supabase.from("inventory_lot_balances").select("product_id,lot_id,on_hand")
+        .eq("tenant_id", user.tenantId).eq("store_id", user.lojaId),
+      supabase.from("product_lots").select("id,product_id,lot_code,expiry_date,purchase_price_xof")
+        .eq("tenant_id", user.tenantId).order("expiry_date"),
+    ]).then(async ([productResult, balanceResult, lotBalanceResult, lotDetailsResult]) => {
       if (!active) return;
-      if (productResult.error || movementResult.error) {
+      if (productResult.error || balanceResult.error || lotBalanceResult.error || lotDetailsResult.error) {
         setLoadError(true);
         setLoadedScope(scope);
         return;
       }
 
       const quantities: Record<string, number> = {};
-      for (const balance of movementResult.data ?? []) {
+      for (const balance of balanceResult.data ?? []) {
         quantities[balance.product_id] = balance.on_hand;
+      }
+      const lotDetails = new Map((lotDetailsResult.data ?? []).map((lot) => [lot.id, lot]));
+      const productLots: Record<string, Lot[]> = {};
+      for (const balance of lotBalanceResult.data ?? []) {
+        const lot = lotDetails.get(balance.lot_id);
+        if (!lot?.expiry_date || balance.on_hand <= 0) continue;
+        const entry = { ...lot, on_hand: balance.on_hand } as Lot;
+        (productLots[balance.product_id] ??= []).push(entry);
       }
       const withImages = await Promise.all((productResult.data ?? []).map(async (product) => {
         if (!product.image_path) return { ...product, image_url: null };
@@ -74,6 +92,7 @@ export default function CadastroProduto() {
       if (!active) return;
       setProducts(withImages as Product[]);
       setStockByProduct(quantities);
+      setLotsByProduct(productLots);
       setLoadError(false);
       setLoadedScope(scope);
     });
@@ -183,6 +202,62 @@ export default function CadastroProduto() {
     toast("Estoque atualizado", { description: `${product.name}: ${data} unidade(s).`, variant: "success" });
   };
 
+  const receiveLot = async (product: Product) => {
+    if (!canManage || !user.tenantId || !user.lojaId) return;
+    const form = lotReceipts[product.id] ?? { code: "", expiry: "", quantity: "", cost: "0" };
+    const quantity = Number(form.quantity);
+    const cost = Number(form.cost);
+    if (!form.code.trim() || !form.expiry || !Number.isSafeInteger(quantity) || quantity <= 0 || !Number.isSafeInteger(cost) || cost < 0) {
+      toast("Confira os dados do lote", { description: "Informe código, validade futura, quantidade inteira e custo XOF.", variant: "error" });
+      return;
+    }
+    setSavingLot(product.id);
+    const { error } = await supabase.rpc("receive_product_lot", {
+      target_tenant: user.tenantId,
+      target_store: user.lojaId,
+      target_product: product.id,
+      lot_code: form.code.trim(),
+      expiry_date: form.expiry,
+      received_quantity: quantity,
+      purchase_price_xof: cost,
+    });
+    setSavingLot(null);
+    if (error) {
+      toast("Lote não recebido", { description: error.message.includes("Existing lot") ? "Esse código já existe com outra validade ou custo." : "Verifique o código, a validade e a permissão da conta.", variant: "error" });
+      return;
+    }
+    setLotReceipts((current) => ({ ...current, [product.id]: { code: "", expiry: "", quantity: "", cost: "0" } }));
+    toast("Lote recebido", { description: `${quantity} unidade(s) de ${product.name} adicionadas ao estoque.`, variant: "success" });
+    setReloadKey((current) => current + 1);
+  };
+
+  const adjustLot = async (product: Product, lot: Lot) => {
+    if (!canManage || !user.tenantId || !user.lojaId) return;
+    const form = lotAdjustments[lot.id] ?? { delta: "", reason: "" };
+    const delta = Number(form.delta);
+    if (!Number.isSafeInteger(delta) || delta === 0 || form.reason.trim().length < 3) {
+      toast("Confira o ajuste do lote", { description: "Informe uma quantidade diferente de zero e o motivo.", variant: "error" });
+      return;
+    }
+    setSavingLot(lot.id);
+    const { error } = await supabase.rpc("adjust_inventory_lot", {
+      target_tenant: user.tenantId,
+      target_store: user.lojaId,
+      target_product: product.id,
+      target_lot: lot.id,
+      quantity_delta: delta,
+      adjustment_reason: form.reason.trim(),
+    });
+    setSavingLot(null);
+    if (error) {
+      toast("Lote não atualizado", { description: error.message.includes("negative") ? "A saída excede as unidades disponíveis nesse lote." : "Verifique a permissão e tente novamente.", variant: "error" });
+      return;
+    }
+    setLotAdjustments((current) => ({ ...current, [lot.id]: { delta: "", reason: "" } }));
+    toast("Lote atualizado", { description: `Estoque total: ${product.name}.`, variant: "success" });
+    setReloadKey((current) => current + 1);
+  };
+
   if (!user.lojaId) return <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Vincule uma loja à sua conta antes de consultar o catálogo.</p>;
 
   return (
@@ -238,6 +313,24 @@ export default function CadastroProduto() {
                   <p className="text-xs text-slate-500">Código: <span className="font-mono">{product.sku ?? product.barcode ?? "—"}</span></p>
                   <p className="text-xs text-slate-500">Barras: <span className="font-mono">{product.barcode ?? "—"}</span></p>
                   <div className="flex items-center justify-between gap-2 pt-2"><span className="font-bold text-emerald-800">{formatCurrency(product.sale_price_xof)}</span><span className="text-xs text-slate-600">Estoque: {stockByProduct[product.id] ?? 0}</span></div>
+                  {(lotsByProduct[product.id] ?? []).length > 0 && <div className="space-y-2 border-t border-slate-100 pt-3">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700"><CalendarClock size={14} /> Lotes e validade</p>
+                    {(lotsByProduct[product.id] ?? []).map((lot) => {
+                      const days = expiryDays(lot.expiry_date);
+                      const warning = days < 0 ? "Vencido" : days <= 30 ? `Vence em ${days} dia(s)` : "Dentro da validade";
+                      return <div className="rounded-lg bg-slate-50 p-2" key={lot.id}>
+                        <div className="flex items-start justify-between gap-2 text-xs">
+                          <span><span className="block font-semibold text-slate-800">Lote {lot.lot_code}</span><span className="text-slate-500">Validade: {new Date(`${lot.expiry_date}T00:00:00`).toLocaleDateString("pt-PT")}</span></span>
+                          <span className={`text-right font-bold ${days <= 30 ? "text-red-700" : "text-emerald-800"}`}>{warning}<span className="block font-medium text-slate-600">{lot.on_hand} un.</span></span>
+                        </div>
+                        {canManage && <div className="mt-2 grid gap-2 sm:grid-cols-[.6fr_1fr_auto]">
+                          <input aria-label={`Quantidade de ajuste do lote ${lot.lot_code}`} className="min-w-0 rounded-md border border-slate-300 px-2 py-1.5 text-xs" onChange={(event) => setLotAdjustments((current) => ({ ...current, [lot.id]: { delta: event.target.value, reason: current[lot.id]?.reason ?? "" } }))} placeholder="± qtd" step="1" type="number" value={lotAdjustments[lot.id]?.delta ?? ""} />
+                          <input aria-label={`Motivo do ajuste do lote ${lot.lot_code}`} className="min-w-0 rounded-md border border-slate-300 px-2 py-1.5 text-xs" maxLength={200} onChange={(event) => setLotAdjustments((current) => ({ ...current, [lot.id]: { delta: current[lot.id]?.delta ?? "", reason: event.target.value } }))} placeholder="Motivo da baixa/ajuste" value={lotAdjustments[lot.id]?.reason ?? ""} />
+                          <button className="rounded-md border border-emerald-700 px-2 py-1.5 text-xs font-bold text-emerald-800 disabled:opacity-50" disabled={savingLot === lot.id} onClick={() => void adjustLot(product, lot)} type="button">{savingLot === lot.id ? "…" : "Ajustar"}</button>
+                        </div>}
+                      </div>;
+                    })}
+                  </div>}
                   {canManage && <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
                     <label className="block text-xs font-semibold text-slate-600">Ajuste (+ entrada / − saída)
                       <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" onChange={(event) => setAdjustments((current) => ({ ...current, [product.id]: { delta: event.target.value, reason: current[product.id]?.reason ?? "" } }))} placeholder="Ex.: 10 ou -2" step="1" type="number" value={adjustments[product.id]?.delta ?? ""} />
@@ -247,6 +340,15 @@ export default function CadastroProduto() {
                     </label>
                     <button className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50" disabled={adjustingProduct === product.id} onClick={() => void adjustStock(product)} type="button"><RefreshCw size={14} />{adjustingProduct === product.id ? "Atualizando…" : "Aplicar ajuste"}</button>
                   </div>}
+                  {canManage && <details className="border-t border-slate-100 pt-3">
+                    <summary className="cursor-pointer text-xs font-bold text-emerald-800">Receber lote com validade</summary>
+                    <div className="mt-3 grid gap-2">
+                      <input aria-label={`Código do lote de ${product.name}`} className="rounded-md border border-slate-300 px-3 py-2 text-xs" maxLength={80} onChange={(event) => setLotReceipts((current) => ({ ...current, [product.id]: { ...(current[product.id] ?? { code: "", expiry: "", quantity: "", cost: "0" }), code: event.target.value } }))} placeholder="Código do lote" value={lotReceipts[product.id]?.code ?? ""} />
+                      <label className="text-xs font-semibold text-slate-600">Data de validade<input aria-label={`Validade do lote de ${product.name}`} className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs" min={new Date().toISOString().slice(0, 10)} onChange={(event) => setLotReceipts((current) => ({ ...current, [product.id]: { ...(current[product.id] ?? { code: "", expiry: "", quantity: "", cost: "0" }), expiry: event.target.value } }))} type="date" value={lotReceipts[product.id]?.expiry ?? ""} /></label>
+                      <div className="grid grid-cols-2 gap-2"><input aria-label={`Quantidade recebida do lote de ${product.name}`} className="min-w-0 rounded-md border border-slate-300 px-3 py-2 text-xs" min="1" onChange={(event) => setLotReceipts((current) => ({ ...current, [product.id]: { ...(current[product.id] ?? { code: "", expiry: "", quantity: "", cost: "0" }), quantity: event.target.value } }))} placeholder="Quantidade" step="1" type="number" value={lotReceipts[product.id]?.quantity ?? ""} /><input aria-label={`Custo de compra do lote de ${product.name}`} className="min-w-0 rounded-md border border-slate-300 px-3 py-2 text-xs" min="0" onChange={(event) => setLotReceipts((current) => ({ ...current, [product.id]: { ...(current[product.id] ?? { code: "", expiry: "", quantity: "", cost: "0" }), cost: event.target.value } }))} placeholder="Custo XOF/un." step="1" type="number" value={lotReceipts[product.id]?.cost ?? "0"} /></div>
+                      <button className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50" disabled={savingLot === product.id} onClick={() => void receiveLot(product)} type="button"><PackagePlus size={14} />{savingLot === product.id ? "A receber…" : "Registar entrada do lote"}</button>
+                    </div>
+                  </details>}
                 </div>
               </article>
             ))}
