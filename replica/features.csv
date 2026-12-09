@@ -8,16 +8,16 @@ Convidar utilizadores e atribuir papéis,identity,must,unknown,partial,Contas ex
 Gerir várias lojas por farmácia,stores,must,unknown,yes,Cadastro edição e inativação com permissões por tenant e loja
 Administração global de farmácias clientes,platform_admin,must,unknown,partial,Admin Geral cria tenants e gere lojas; convite e criação de contas ainda pendentes
 Vincular membros e administradores a lojas,teams,must,unknown,partial,Gestão associa contas existentes por papel e loja; criação de conta e convite ainda pendentes
-Catálogo e stock por loja,inventory,must,unknown,partial,"Cadastro com foto; SKU igual ao código de barras; preço XOF e stock inicial. Ajustes, lotes e validade pendentes"
+Catálogo e stock por loja,inventory,must,unknown,partial,"Cadastro com foto e preço XOF; saldo por loja, ajustes com motivo e trilho de movimentos. Lotes e validade pendentes"
 Imagens de produto privadas,inventory,should,unknown,yes,Upload JPG PNG WebP até 2 MB com Storage privado e permissão por tenant
 Gerar código do produto a partir do código de barras,inventory,must,unknown,yes,SKU e código de barras usam o mesmo valor e têm unicidade por farmácia
-Pesquisa e carrinho no PDV,pos,must,unknown,no,Protótipo visual existe; sem persistência
-Registar métodos de pagamento externos,pos,must,unknown,partial,Interface de confirmação manual existe; integração com vendas persistidas pendente
+Pesquisa e carrinho no PDV,pos,must,unknown,yes,"Busca por código de barras, consulta ao catálogo/saldo da loja e carrinho com controlo de quantidade"
+Registar métodos de pagamento externos,pos,must,unknown,yes,"Dinheiro, cartão, Orange Money e Mobile Money com confirmação manual; venda e baixa de estoque transacionais e idempotentes"
 Cobrança automática ou gateway,payments,skip,no,no,Explicitamente fora do projeto nesta versão
 Relatórios de venda e stock,reports,should,unknown,no,Construir após dados consistentes
 Recuperação de palavra-passe,identity,should,unknown,no,Fluxo não implementado
 Exportação de dados do tenant,admin,should,unknown,no,Importante para portabilidade e suporte
-Auditoria de alterações,security,should,unknown,no,Registar ações administrativas e de venda
+Auditoria de alterações,security,should,unknown,partial,"Ajustes de estoque e vendas registram ator, operação e dados essenciais; falta cobertura das demais ações administrativas"
 Interface responsiva,ux,must,yes,partial,Página pública e alguns formulários adaptam-se
 Moeda XOF,localization,must,unknown,yes,Preço e estoque persistentes com XOF como inteiro sem casas decimais
 Idiomas português inglês francês,localization,should,unknown,no,Português principal; Inglês e Francês opcionais

@@ -12,6 +12,9 @@
 - O Admin Geral pode criar tenants para responsáveis com conta já cadastrada, gerir lojas de qualquer tenant e vincular membros existentes a uma loja. Administradores de filial ficam limitados à própria loja nas políticas de operações e edição.
 - Convites e criação de contas Auth ainda dependem de cadastro prévio; envio de convites por email ainda não está implementado.
 - Produtos persistem nome, SKU/barcode, preço XOF, imagem privada e stock inicial por loja através de `create_product_with_stock`.
+- `inventory_balances` mantém o saldo atual por produto/loja; `adjust_inventory_stock` exige papel de gestão e motivo, impede saldo negativo e grava movimento e auditoria na mesma transação.
+- O PDV consulta o catálogo e o saldo da loja; `complete_sale` grava itens e pagamento manual, troco em dinheiro, movimento de stock e auditoria atomicamente. `terminal_id` + `operation_id` tornam a repetição idempotente.
+- Formas suportadas na venda: dinheiro, cartão, Orange Money e Mobile Money. O aplicativo registra a confirmação do vendedor, não processa nem verifica a transação externa.
 - `product-images` aceita imagens privadas JPG/PNG/WebP até 2 MB; a pasta do objeto identifica o tenant e as políticas controlam leitura e gravação.
 - Verificação local das contas demo: seis logins, doze produtos visíveis apenas no tenant autenticado e URLs assinadas para todas as imagens.
 
@@ -24,7 +27,9 @@
 - [x] Teste de isolamento de leitura do catálogo entre três tenants de demonstração.
 - [x] Cadastro transacional de produto e stock inicial; preço, SKU/barcode e imagem persistidos.
 - [ ] Revisão/testes de autorização de todas as tabelas e operações de escrita entre tenants.
-- [ ] Movimentos de stock, vendas e pagamentos persistidos em RPC transacional.
+- [x] Ajuste de stock com motivo, proteção contra saldo negativo e auditoria.
+- [x] Venda, pagamento manual e baixa de stock persistidos em RPC transacional idempotente.
+- [ ] Operação offline do PDV e reconciliação de stock após sincronização.
 - [ ] Limites de frequência para autenticação e recuperação de acesso.
 - [ ] Revisão de backups, restauro, cabeçalhos de segurança e política de privacidade antes de produção.
 

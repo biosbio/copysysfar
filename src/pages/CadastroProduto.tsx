@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Boxes, ImagePlus, PackagePlus } from "lucide-react";
+import { Boxes, ImagePlus, PackagePlus, RefreshCw } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { useToast } from "../hooks/useToast";
 import { supabase } from "../lib/supabase";
@@ -35,6 +35,8 @@ export default function CadastroProduto() {
   const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [adjustments, setAdjustments] = useState<Record<string, { delta: string; reason: string }>>({});
+  const [adjustingProduct, setAdjustingProduct] = useState<string | null>(null);
 
   const canManage = user.role === "owner" || user.role === "admin" || user.role === "manager";
   const scope = user.tenantId && user.lojaId ? `${user.tenantId}:${user.lojaId}` : null;
@@ -50,7 +52,7 @@ export default function CadastroProduto() {
     void Promise.all([
       supabase.from("products").select("id,name,sku,barcode,sale_price_xof,image_path")
         .eq("tenant_id", user.tenantId).eq("is_active", true).order("name"),
-      supabase.from("inventory_movements").select("product_id,quantity_delta")
+      supabase.from("inventory_balances").select("product_id,on_hand")
         .eq("tenant_id", user.tenantId).eq("store_id", user.lojaId),
     ]).then(async ([productResult, movementResult]) => {
       if (!active) return;
@@ -61,8 +63,8 @@ export default function CadastroProduto() {
       }
 
       const quantities: Record<string, number> = {};
-      for (const movement of movementResult.data ?? []) {
-        quantities[movement.product_id] = (quantities[movement.product_id] ?? 0) + movement.quantity_delta;
+      for (const balance of movementResult.data ?? []) {
+        quantities[balance.product_id] = balance.on_hand;
       }
       const withImages = await Promise.all((productResult.data ?? []).map(async (product) => {
         if (!product.image_path) return { ...product, image_url: null };
@@ -155,6 +157,32 @@ export default function CadastroProduto() {
     setReloadKey((current) => current + 1);
   };
 
+  const adjustStock = async (product: Product) => {
+    if (!canManage || !user.tenantId || !user.lojaId) return;
+    const adjustment = adjustments[product.id] ?? { delta: "", reason: "" };
+    const delta = Number(adjustment.delta);
+    if (!Number.isSafeInteger(delta) || delta === 0 || adjustment.reason.trim().length < 3) {
+      toast("Confira o ajuste", { description: "Informe uma quantidade inteira diferente de zero e o motivo.", variant: "error" });
+      return;
+    }
+    setAdjustingProduct(product.id);
+    const { data, error } = await supabase.rpc("adjust_inventory_stock", {
+      target_tenant: user.tenantId,
+      target_store: user.lojaId,
+      target_product: product.id,
+      quantity_delta: delta,
+      adjustment_reason: adjustment.reason.trim(),
+    });
+    setAdjustingProduct(null);
+    if (error || data === null) {
+      toast("Estoque não atualizado", { description: error?.message.includes("negative") ? "O ajuste não pode deixar o estoque abaixo de zero." : "Verifique a permissão e tente novamente.", variant: "error" });
+      return;
+    }
+    setAdjustments((current) => ({ ...current, [product.id]: { delta: "", reason: "" } }));
+    setStockByProduct((current) => ({ ...current, [product.id]: Number(data) }));
+    toast("Estoque atualizado", { description: `${product.name}: ${data} unidade(s).`, variant: "success" });
+  };
+
   if (!user.lojaId) return <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Vincule uma loja à sua conta antes de consultar o catálogo.</p>;
 
   return (
@@ -210,6 +238,15 @@ export default function CadastroProduto() {
                   <p className="text-xs text-slate-500">Código: <span className="font-mono">{product.sku ?? product.barcode ?? "—"}</span></p>
                   <p className="text-xs text-slate-500">Barras: <span className="font-mono">{product.barcode ?? "—"}</span></p>
                   <div className="flex items-center justify-between gap-2 pt-2"><span className="font-bold text-emerald-800">{formatCurrency(product.sale_price_xof)}</span><span className="text-xs text-slate-600">Estoque: {stockByProduct[product.id] ?? 0}</span></div>
+                  {canManage && <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                    <label className="block text-xs font-semibold text-slate-600">Ajuste (+ entrada / − saída)
+                      <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" onChange={(event) => setAdjustments((current) => ({ ...current, [product.id]: { delta: event.target.value, reason: current[product.id]?.reason ?? "" } }))} placeholder="Ex.: 10 ou -2" step="1" type="number" value={adjustments[product.id]?.delta ?? ""} />
+                    </label>
+                    <label className="block text-xs font-semibold text-slate-600">Motivo
+                      <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" maxLength={200} onChange={(event) => setAdjustments((current) => ({ ...current, [product.id]: { delta: current[product.id]?.delta ?? "", reason: event.target.value } }))} placeholder="Inventário, perda, devolução…" value={adjustments[product.id]?.reason ?? ""} />
+                    </label>
+                    <button className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50" disabled={adjustingProduct === product.id} onClick={() => void adjustStock(product)} type="button"><RefreshCw size={14} />{adjustingProduct === product.id ? "Atualizando…" : "Aplicar ajuste"}</button>
+                  </div>}
                 </div>
               </article>
             ))}
