@@ -30,7 +30,7 @@
 - Configurar SMTP personalizado de Auth, publicar o frontend, substituir redirects e secrets de localhost pela URL pública e enviar um teste externo com destinatário escolhido.
 - Validar sincronização offline em terminais reais, rede intermitente e recuperação de dados de navegador.
 - Revisar RLS/autorização negativamente para cada papel, loja, RPC, Storage, relatório e exportação; lint não equivale a auditoria.
-- Configurar projeto de produção, destino S3 e políticas de backup; completar ensaio de restauração com objetos Storage. O restore da base PostgreSQL foi validado numa base temporária local isolada.
+- Configurar projeto de produção, destino S3 e políticas de backup; rever o restore para o papel de banco disponível no Supabase gerido e completar ensaio com objetos Storage. O restore local só passou com o superusuário interno do container; usando `postgres`, falhou numa função de `realtime`.
 - Validar responsividade por rota/dispositivo e fluxo acessível por teclado.
 - Confirmar requisitos fiscais, privacidade e operação com piloto local.
 

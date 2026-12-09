@@ -40,8 +40,9 @@ O teste local `npm run test:invite:local` cobre TOTP AAL2, envio/captura via Mai
 
 ## Antes de produção
 
-- Validação local de dump e restauro PostgreSQL passou numa base temporária isolada: 20 tabelas públicas, 10 usuários Auth, 6 metadados Storage e 23 migrações tinham contagens iguais antes/depois. Isto não cobre os ficheiros binários do Storage, cifra `age`, envio S3 ou retenção.
+- Um dump custom foi restaurado numa base temporária local com o superusuário interno `supabase_admin` e as contagens de tabelas públicas, Auth, metadados Storage e migrações coincidiram. Com o usuário normal `postgres`, o restore falhou ao criar uma função do schema `realtime` (`permission denied to set parameter log_min_messages`). Portanto, o script atual ainda não foi validado para restauração cloud.
+- Restauro lógico de banco não recupera os ficheiros binários do Storage; a rotina precisa validar o envio dos objetos separadamente. Ver [backup e restore da Supabase](https://supabase.com/docs/guides/platform/backups) e [migração/restore](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
 - Criar projeto de produção separado; o staging não deve receber dados reais de clientes.
 - Validar RLS e MFA com usuários cloud de cada papel.
-- Configurar backup externo/S3 e executar ensaio completo de restauro, incluindo os ficheiros Storage.
+- Rever a estratégia de restore para o papel disponível em projetos geridos; validar backup cifrado/retention S3 e executar ensaio completo, incluindo ficheiros Storage.
 - Definir domínio, redirects, monitoramento, alertas e política de retenção.
