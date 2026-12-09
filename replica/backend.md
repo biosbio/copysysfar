@@ -8,12 +8,16 @@
 - Validação local: `supabase db lint` sem erros; insert simulado como `owner` permitido e revertido na transação; insert simulado como `cashier` negado por RLS.
 - `bootstrap_tenant` cria uma loja principal e vincula o proprietário na mesma transação. A migration `20261209000001_default_store.sql` preenche lojas/membros já existentes sem associação.
 - O perfil carrega o nome da loja associada, enquanto as operações continuam usando o `store_id`.
+- `platform_admins` separa o operador global das funções de tenant; `moi7-@hotmail.com` é promovido pela migration se a conta Auth já existir quando ela for aplicada.
+- O Admin Geral pode criar tenants para responsáveis com conta já cadastrada, gerir lojas de qualquer tenant e vincular membros existentes a uma loja. Administradores de filial ficam limitados à própria loja nas políticas de operações e edição.
+- Convites e criação de contas Auth ainda dependem de cadastro prévio; envio de convites por email ainda não está implementado.
 
 ## Checklist de segurança
 
 - [x] RLS ativa na tabela `stores`.
 - [x] Política de escrita restringe os papéis e mantém o tenant validado no banco.
 - [x] Formulário e lista consultam dados através do cliente Supabase com RLS.
+- [x] Papel global separado e delegação de administrador limitada à loja vinculada.
 - [ ] Testes de isolamento entre dois tenants distintos.
 - [ ] Persistência de catálogo, stock e vendas com autorização e transações específicas.
 - [ ] Limites de frequência para autenticação e recuperação de acesso.

@@ -16,6 +16,7 @@ const initialUser = {
   logoPath: null,
   lojaId: null,
   lojaNome: null,
+  isPlatformAdmin: false,
   loading: supabaseConfigured,
   needsOnboarding: false,
   profileError: null,
@@ -49,20 +50,19 @@ export function UserProvider({ children }: { children: ReactNode }) {
     };
     setUser(base);
 
-    const { data: membership, error: membershipError } = await supabase
-      .from("tenant_members")
-      .select("tenant_id, role, store_id, display_name")
-      .eq("user_id", currentUser.id)
-      .eq("status", "active")
-      .maybeSingle();
+    const [{ data: membership, error: membershipError }, { data: platformAdmin, error: platformError }] = await Promise.all([
+      supabase.from("tenant_members").select("tenant_id, role, store_id, display_name")
+        .eq("user_id", currentUser.id).eq("status", "active").maybeSingle(),
+      supabase.from("platform_admins").select("user_id").eq("user_id", currentUser.id).maybeSingle(),
+    ]);
 
-    if (membershipError) {
+    if (membershipError || platformError) {
       setUser({ ...base, loading: false, profileError: "Não foi possível carregar o perfil e a farmácia." });
       return;
     }
 
     if (!membership) {
-      setUser({ ...base, loading: false, needsOnboarding: true });
+      setUser({ ...base, isPlatformAdmin: Boolean(platformAdmin), loading: false, needsOnboarding: !platformAdmin });
       return;
     }
 
@@ -89,6 +89,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       logoPath: branding?.logo_path ?? null,
       lojaId: membership.store_id,
       lojaNome: store?.name ?? null,
+      isPlatformAdmin: Boolean(platformAdmin),
       loading: false,
     });
   }, []);

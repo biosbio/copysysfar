@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { Box, LayoutDashboard, LogOut, Package, Store, UserRound } from "lucide-react";
+import { Box, LayoutDashboard, LogOut, Package, Shield, Store, UserRound } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { UserProvider } from "../contexts/UserProvider";
 import { ToastProvider } from "../contexts/ToastProvider";
@@ -14,8 +14,9 @@ import Perfil from "./Perfil";
 import CadastroLoja from "./CadastroLoja";
 import CadastroProduto from "./CadastroProduto";
 import Onboarding from "./Onboarding";
+import Gestao from "./Gestao";
 
-const navItems = [
+const baseNavItems = [
   { to: "/app", label: "Painel", icon: LayoutDashboard, end: true },
   { to: "/app/loja", label: "Lojas", icon: Store },
   { to: "/app/produtos", label: "Produtos", icon: Package },
@@ -28,6 +29,14 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { toast } = useToast();
   const [signingOut, setSigningOut] = useState(false);
+  const navItems = [
+    ...baseNavItems,
+    ...(user.isPlatformAdmin
+      ? [{ to: "/app/gestao", label: "Admin Geral", icon: Shield, end: false }]
+      : user.role === "owner" || user.role === "admin"
+        ? [{ to: "/app/gestao", label: "Gestão", icon: Shield, end: false }]
+        : []),
+  ];
 
   if (user.loading) return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Carregando sua conta…</div>;
   if (!user.uid) return <Navigate replace state={{ from: location }} to="/login" />;
@@ -69,6 +78,7 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
 
 function AppRoutes() {
   const { pathname } = useLocation();
+  const user = useUser();
   const route = pathname.replace(/\/+$/, "") || "/app";
   const pages: Record<string, ReactNode> = {
     "/app": <Dashboard />,
@@ -78,6 +88,9 @@ function AppRoutes() {
     "/app/lojas/nova": <CadastroLoja />,
     "/app/pdv": <PDV />,
     "/app/perfil": <Perfil />,
+    "/app/gestao": (user.isPlatformAdmin || user.role === "owner" || user.role === "admin")
+      ? <Gestao />
+      : <Navigate replace to="/app" />,
   };
   return <ProtectedLayout>{pages[route] ?? <Navigate replace to="/app" />}</ProtectedLayout>;
 }

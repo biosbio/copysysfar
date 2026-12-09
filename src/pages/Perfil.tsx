@@ -2,7 +2,7 @@ import { Mail, ShieldCheck, UserRound } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 
 export default function Perfil() {
-  const { uid, email, displayName, role, lojaNome } = useUser();
+  const { uid, email, displayName, role, lojaNome, isPlatformAdmin } = useUser();
 
   return (
     <section className="max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
@@ -12,7 +12,7 @@ export default function Perfil() {
       <dl className="mt-7 divide-y divide-slate-100">
         <div className="flex items-start gap-4 py-4"><UserRound aria-hidden="true" className="mt-0.5 text-slate-400" size={18} /><div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Nome</dt><dd className="mt-1 text-sm font-medium text-slate-900">{displayName || "Não informado"}</dd></div></div>
         <div className="flex items-start gap-4 py-4"><Mail aria-hidden="true" className="mt-0.5 text-slate-400" size={18} /><div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">E-mail</dt><dd className="mt-1 text-sm font-medium text-slate-900">{email || "Não informado"}</dd></div></div>
-        <div className="flex items-start gap-4 py-4"><ShieldCheck aria-hidden="true" className="mt-0.5 text-slate-400" size={18} /><div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Perfil de acesso</dt><dd className="mt-1 text-sm font-medium capitalize text-slate-900">{role}</dd></div></div>
+        <div className="flex items-start gap-4 py-4"><ShieldCheck aria-hidden="true" className="mt-0.5 text-slate-400" size={18} /><div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Perfil de acesso</dt><dd className="mt-1 text-sm font-medium text-slate-900">{isPlatformAdmin ? `Administrador geral · ${role ?? "plataforma"}` : role}</dd></div></div>
         <div className="flex items-start gap-4 py-4"><UserRound aria-hidden="true" className="mt-0.5 text-slate-400" size={18} /><div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Loja vinculada</dt><dd className="mt-1 text-sm font-medium text-slate-900">{lojaNome || "Nenhuma"}</dd></div></div>
         <div className="flex items-start gap-4 py-4"><ShieldCheck aria-hidden="true" className="mt-0.5 text-slate-400" size={18} /><div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Identificador</dt><dd className="mt-1 break-all font-mono text-xs text-slate-600">{uid}</dd></div></div>
       </dl>

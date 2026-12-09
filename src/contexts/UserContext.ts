@@ -13,6 +13,7 @@ export interface UserContextType {
   logoPath: string | null;
   lojaId: string | null;
   lojaNome: string | null;
+  isPlatformAdmin: boolean;
   loading: boolean;
   needsOnboarding: boolean;
   profileError: string | null;
