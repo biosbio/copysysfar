@@ -1,118 +1,128 @@
-import React, { useState } from "react";
-import { auth } from "../lib/firebase";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, LoaderCircle, Pill } from "lucide-react";
+import { supabase, supabaseConfigured } from "../lib/supabase";
+import { useUser } from "../contexts/AuthContext";
+import { useToast } from "../hooks/useToast";
 
-const Login = () => {
+type LoginLocationState = { from?: { pathname?: string } };
+
+function friendlyAuthError(error: unknown) {
+  const message = error instanceof Error ? error.message.toLowerCase() : "";
+  if (message.includes("invalid login credentials") || message.includes("invalid email or password")) return "E-mail ou senha inválidos.";
+  if (message.includes("already registered") || message.includes("already been registered")) return "Este e-mail já possui uma conta.";
+  if (message.includes("password should be at least") || message.includes("password is too short")) return "A senha precisa ter pelo menos 6 caracteres.";
+  if (message.includes("rate limit") || message.includes("too many requests")) return "Muitas tentativas. Aguarde um pouco e tente novamente.";
+  if (message.includes("fetch") || message.includes("network")) return "Não foi possível contactar o Supabase. Verifique se o servidor local está ativo.";
+  return "Não foi possível concluir o acesso. Confira os dados e tente novamente.";
+}
+
+export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [modo, setModo] = useState("login"); // 'login' | 'cadastro'
+  const [displayName, setDisplayName] = useState("");
+  const [modo, setModo] = useState<"login" | "cadastro">("login");
+  const [submitting, setSubmitting] = useState(false);
+  const user = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { toast } = useToast();
+  const returnTo = (location.state as LoginLocationState | null)?.from?.pathname ?? "/app";
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  if (user.loading) return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Carregando…</div>;
+  if (user.uid) return <Navigate replace to={returnTo} />;
 
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabaseConfigured) {
+      toast("Supabase ainda não configurado", { description: "Copie .env.example para .env.local e preencha a URL e a chave pública da instância local.", variant: "error" });
+      return;
+    }
+    setSubmitting(true);
     try {
       if (modo === "login") {
-        const userCredential = await signInWithEmailAndPassword(auth, email, senha);
-        navigate("/");
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+        if (error) throw error;
       } else {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
-        // Create user doc in Firestore
-        if (userCredential.user) {
-          await setDoc(doc(db, "users", userCredential.user.uid), {
-            email: userCredential.user.email,
-            displayName: email.split("@")[0],
-            role: "admin",
-            lojaId: null,
-            criadoEm: new Date(),
-          });
+        const name = displayName.trim() || email.split("@")[0];
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password: senha,
+          options: { data: { display_name: name } },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          toast("Confirme o seu e-mail", { description: "Depois de confirmar e entrar, vamos configurar a sua farmácia.", variant: "success" });
+          setSubmitting(false);
+          return;
         }
-        navigate("/");
       }
-    } catch (error: any) {
-      console.error(error);
+      navigate(returnTo, { replace: true });
+    } catch (error) {
+      toast(friendlyAuthError(error), { variant: "error" });
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="max-w-md w-full space-y-6 bg-card p-8 rounded-xl shadow-xl">
-        <div>
-          <h2 className="text-2xl font-bold text-foreground text-center">
-            {modo === "login" ? "Bem-vindo de volta" : "Criar conta"}
-          </h2>
-          <p className="text-muted-foreground text-center">
-            {modo === "login" ? "Entre na sua conta" : "Registre-se para começar"}
-          </p>
+    <main className="grid min-h-screen bg-slate-50 lg:grid-cols-2">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-slate-950 p-10 text-white lg:flex xl:p-14">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_20%,rgba(16,185,129,.28),transparent_40%)]" />
+        <Link className="relative inline-flex w-fit items-center gap-2.5" to="/">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-emerald-700"><Pill aria-hidden="true" size={21} /></span>
+          <span className="text-xl font-extrabold">FARMA<span className="text-emerald-300">BIS</span></span>
+        </Link>
+        <div className="relative max-w-lg pb-10">
+          <p className="text-sm font-bold uppercase tracking-[.16em] text-emerald-300">Gestão para sua farmácia</p>
+          <h1 className="mt-4 text-4xl font-bold leading-tight xl:text-5xl">Sua operação, em um só lugar.</h1>
+          <p className="mt-5 max-w-md leading-7 text-slate-300">Acesse o painel Farmabis para acompanhar sua rotina de vendas, estoque e lojas.</p>
+        </div>
+        <p className="relative text-xs text-slate-400">Acesso protegido pelo Supabase Auth.</p>
+      </section>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <section className="flex items-center justify-center px-5 py-12 sm:px-10">
+        <div className="w-full max-w-md">
+          <Link className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-emerald-800 lg:hidden" to="/">
+            <ArrowLeft aria-hidden="true" size={16} /> Voltar ao início
+          </Link>
+          <div className="mb-8 lg:mb-10">
+            <span className="mb-5 inline-flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 lg:hidden"><Pill aria-hidden="true" size={23} /></span>
+            <p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">{modo === "login" ? "Bem-vindo de volta" : "Crie seu acesso"}</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{modo === "login" ? "Entre na sua conta" : "Cadastre sua conta"}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">{modo === "login" ? "Use seu e-mail e senha cadastrados." : "Crie um acesso para começar a configurar sua operação."}</p>
+          </div>
+
+          <form className="space-y-5" onSubmit={handleSubmit}>
+            {modo === "cadastro" && (
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="display-name">Nome</label>
+                <input autoComplete="name" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="display-name" onChange={(event) => setDisplayName(event.target.value)} placeholder="Seu nome" value={displayName} />
+              </div>
+            )}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                E-mail
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="mt-1 block w-full rounded-md border-border shadow-sm focus:border-primary focus:ring-1 focus:ring-primary/64"
-                placeholder="seu@email.com"
-              />
+              <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="email">E-mail</label>
+              <input autoComplete="email" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="email" onChange={(event) => setEmail(event.target.value)} placeholder="voce@farmacia.com.br" required type="email" value={email} />
             </div>
-
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Senha
-              </label>
-              <input
-                type="password"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                required
-                className="mt-1 block w-full rounded-md border-border shadow-sm focus:border-primary focus:ring-1 focus:ring-primary/64"
-                placeholder="Sua senha"
-              />
+              <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="password">Senha</label>
+              <input autoComplete={modo === "login" ? "current-password" : "new-password"} className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="password" minLength={6} onChange={(event) => setSenha(event.target.value)} placeholder="Mínimo de 6 caracteres" required type="password" value={senha} />
             </div>
-
-            <button
-              type="submit"
-              className="w-full rounded-md py-2.5 px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 {modo === "login" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-accent text-primary-foreground hover:bg-accent/90"}"
-            >
-              {modo === "login" ? "Entrar" : "Criar conta"}
+            <button className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60" disabled={submitting} type="submit">
+              {submitting && <LoaderCircle aria-hidden="true" className="animate-spin" size={17} />}
+              {submitting ? "Aguarde…" : modo === "login" ? "Entrar" : "Criar conta"}
             </button>
           </form>
 
-          <div className="text-center text-sm text-muted-foreground mt-6">
-            {modo === "login" ? (
-              <p>
-                Ainda não tem uma conta?{" "}
-                <a
-                  href="#"
-                  onClick={() => setModo("cadastro")}
-                  className="underline underline-offset-5 hover:text-primary"
-                >
-                  Cadastre-se
-                </a>
-              </p>
-            ) : (
-              <p>
-                Já tem uma conta?{" "}
-                <a
-                  href="#"
-                  onClick={() => setModo("login")}
-                  className="underline underline-offset-5 hover:text-primary"
-                >
-                  Login
-                </a>
-              </p>
-            )}
-          </div>
+          <p className="mt-7 text-center text-sm text-slate-600">
+            {modo === "login" ? "Ainda não tem uma conta?" : "Já possui uma conta?"}{" "}
+            <button className="font-bold text-emerald-800 hover:underline" onClick={() => setModo((current) => current === "login" ? "cadastro" : "login")} type="button">
+              {modo === "login" ? "Cadastre-se" : "Entrar"}
+            </button>
+          </p>
+          <p className="mt-8 text-center text-xs text-slate-400">Ao continuar, você concorda com os termos de uso e a política de privacidade.</p>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
-};
-
-export default Login;
+}

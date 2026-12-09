@@ -1,114 +1,38 @@
-import React from "react";
+import { ArrowRight, Boxes, ClipboardList, Store } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useUser } from "../contexts/AuthContext";
-import { LucideIcon } from "lucide-react";
-import { Box, Grid, BarChart3, TrendingUp, DollarSign, Users, Clipboard, Settings, Calendar, Shield, Mail, Layout } from "lucide-react";
 
-const Dashboard = () => {
-  const { role, lojaId, loading } = useUser();
+const shortcuts = [
+  { title: "Gerenciar lojas", text: "Consulte as unidades da sua operação.", href: "/app/loja", icon: Store },
+  { title: "Cadastrar produto", text: "Acesse o formulário de produtos.", href: "/app/produtos", icon: Boxes },
+  { title: "Abrir PDV", text: "Veja a interface do ponto de venda.", href: "/app/pdv", icon: ClipboardList },
+];
 
-  if (loading) return <div>Carregando...</div>;
+export default function Dashboard() {
+  const { displayName, role } = useUser();
 
   return (
-    <div className="space-y-6">
-      {/* Header do Dashboard */}
-      <header className="border-b border-border pb-6">
-        <h1 className="text-3xl font-bold text-foreground">
-          Dashboard {role === "admin" ? "(Admin)" : ""}
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Olá, {displayName || "Usuário"} | {role}
-        </p>
+    <div className="space-y-8">
+      <header>
+        <p className="text-sm font-semibold text-emerald-700">Painel da operação</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Olá{displayName ? `, ${displayName}` : ""}</h1>
+        <p className="mt-2 text-slate-600">Perfil de acesso: <span className="font-semibold capitalize">{role}</span></p>
       </header>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Box className="p-6 rounded-xl bg-card/50 hover:bg-card transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Total de Lojas</p>
-              <p className="text-2xl font-bold text-foreground">5</p>
-            </div>
-            <Box className="p-3 rounded bg-primary/10">
-              <LucideIcon className="h-5 w-5" name="ShoppingBag" />
-            </div>
-          </div>
-        </Box>
+      <section aria-label="Atalhos" className="grid gap-4 md:grid-cols-3">
+        {shortcuts.map(({ title, text, href, icon: Icon }) => (
+          <Link className="group rounded-3xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg" key={href} to={href}>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800"><Icon aria-hidden="true" size={21} /></span>
+            <h2 className="mt-5 flex items-center justify-between font-bold text-slate-950">{title}<ArrowRight aria-hidden="true" className="text-emerald-700 transition group-hover:translate-x-1" size={17} /></h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+          </Link>
+        ))}
+      </section>
 
-        <Grid className="p-6 rounded-xl bg-card/50 hover:bg-card transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Produtos Cadastrados</p>
-              <p className="text-2xl font-bold text-foreground">1.247</p>
-            </div>
-            <Grid className="p-3 rounded bg-success/10">
-              <LucideIcon className="h-5 w-5" name="Package" />
-            </Grid>
-          </div>
-        </Grid>
-
-        <BarChart3 className="p-6 rounded-xl bg-card/50 hover:bg-card transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Vendas Hoje</p>
-              <p className="text-2xl font-bold text-foreground">R$ 8.423</p>
-            </div>
-            <BarChart3 className="p-3 rounded bg-info/10">
-              <LucideIcon className="h-5 w-5" name="TrendingUp" />
-            </BarChart3>
-          </div>
-        </BarChart3>
-
-        <DollarSign className="p-6 rounded-xl bg-card/50 hover:bg-card transition-shadow">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-muted-foreground text-xs uppercase tracking-wider">Lucro Mensal</p>
-              <p className="text-2xl font-bold text-foreground">R$ 45.210</p>
-            </div>
-            <DollarSign className="p-3 rounded bg-primary/10">
-              <LucideIcon className="h-5 w-5" name="DollarSign" />
-            </DollarSign>
-          </div>
-        </DollarSign>
-      </div>
-
-      {/* Ações Rápidas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Box className="p-4 rounded-lg bg-card/50 hover:bg-card transition-shadow cursor-pointer" onClick={() => alert("Abrir Cadastro de Loja")}>
-          <Box className="h-6 w-6 rounded-md bg-primary/20 flex items-center justify-center mr-3">
-            <LucideIcon className="h-4 w-4" name="Store2" />
-          </Box>
-          <span className="text-sm font-medium text-foreground">Nova Loja</span>
-        </Box>
-
-        <Grid className="p-4 rounded-lg bg-card/50 hover:bg-card transition-shadow cursor-pointer" onClick={() => alert("Abrir Cadastro de Produto")}>
-          <Grid className="h-6 w-6 rounded-md bg-success/20 flex items-center justify-center mr-3">
-            <LucideIcon className="h-4 w-4" name="Package" />
-          </Grid>
-          <span className="text-sm font-medium text-foreground">Novo Produto</span>
-        </Grid>
-
-        <BarChart3 className="p-4 rounded-lg bg-card/50 hover:bg-card transition-shadow cursor-pointer" onClick={() => alert("Ver Relatórios")}>
-          <BarChart3 className="h-6 w-6 rounded-md bg-info/20 flex items-center justify-center mr-3">
-            <LucideIcon className="h-4 w-4" name="TrendingUp" />
-          </BarChart3>
-          <span className="text-sm font-medium text-foreground">Relatórios</span>
-        </BarChart3>
-
-        <Shield className="p-4 rounded-lg bg-card/50 hover:bg-card transition-shadow cursor-pointer" onClick={() => alert("Configurações de Segurança")}>
-          <Shield className="h-6 w-6 rounded-md bg-primary/20 flex items-center justify-center mr-3">
-            <LucideIcon className="h-4 w-4" name="Shield" />
-          </Shield>
-          <span className="text-sm font-medium text-foreground">Segurança</span>
-        </Shield>
-      </div>
-
-      {/* Últimas Vendas / Atividade */}
-      <div className="bg-card p-6 rounded-xl">
-        <h2 className="text-lg font-bold text-foreground mb-4">Atividade Recente</h2>
-        <p className="text-muted-foreground">Nenhuma venda registrada hoje</p>
-      </div>
+      <section className="rounded-3xl border border-dashed border-slate-300 bg-white p-7">
+        <h2 className="text-lg font-bold text-slate-950">Resumo da operação</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Os indicadores aparecerão aqui quando lojas, produtos e vendas estiverem ligados ao PostgreSQL. Os números demonstrativos foram removidos para não confundir com dados reais.</p>
+      </section>
     </div>
   );
-};
-
-export default Dashboard;
+}

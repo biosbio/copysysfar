@@ -1,0 +1,92 @@
+import { useState } from "react";
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Box, LayoutDashboard, LogOut, Package, Store, UserRound } from "lucide-react";
+import { useUser } from "../contexts/AuthContext";
+import { UserProvider } from "../contexts/UserProvider";
+import { ToastProvider } from "../contexts/ToastProvider";
+import { useToast } from "../hooks/useToast";
+import { supabase } from "../lib/supabase";
+import Dashboard from "./Dashboard";
+import PDV from "./PDV";
+import Loja from "./Loja";
+import Perfil from "./Perfil";
+import CadastroLoja from "./CadastroLoja";
+import CadastroProduto from "./CadastroProduto";
+import Onboarding from "./Onboarding";
+
+const navItems = [
+  { to: "/app", label: "Painel", icon: LayoutDashboard, end: true },
+  { to: "/app/loja", label: "Lojas", icon: Store },
+  { to: "/app/produtos", label: "Produtos", icon: Package },
+  { to: "/app/pdv", label: "PDV", icon: Box },
+  { to: "/app/perfil", label: "Perfil", icon: UserRound },
+];
+
+function ProtectedLayout() {
+  const user = useUser();
+  const location = useLocation();
+  const { toast } = useToast();
+  const [signingOut, setSigningOut] = useState(false);
+
+  if (user.loading) return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Carregando sua conta…</div>;
+  if (!user.uid) return <Navigate replace state={{ from: location }} to="/login" />;
+  if (user.profileError) return <main className="grid min-h-screen place-items-center p-6"><div className="max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"><p>{user.profileError}</p><button className="mt-4 font-bold underline" onClick={() => void user.refreshProfile()} type="button">Tentar novamente</button></div></main>;
+  if (user.needsOnboarding && location.pathname !== "/app/onboarding") return <Navigate replace to="/app/onboarding" />;
+  if (user.tenantId && location.pathname === "/app/onboarding") return <Navigate replace to="/app" />;
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch {
+      toast("Não foi possível sair agora", { variant: "error" });
+      setSigningOut(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 md:flex-row md:items-center md:justify-between">
+          <Link className="text-lg font-extrabold tracking-tight" to="/">{user.tenantName || "FARMABIS"}</Link>
+          <nav aria-label="Navegação do sistema" className="flex flex-wrap gap-1">
+            {navItems.map(({ to, label, icon: Icon, end }) => {
+              const active = end ? location.pathname === to : location.pathname.startsWith(to);
+              return <Link className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${active ? "bg-emerald-50 text-emerald-800" : "text-slate-600 hover:bg-slate-100"}`} key={to} to={to}><Icon aria-hidden="true" size={16} />{label}</Link>;
+            })}
+          </nav>
+          <button className="inline-flex items-center gap-2 self-start rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50 md:self-auto" disabled={signingOut} onClick={handleSignOut} type="button">
+            <LogOut aria-hidden="true" size={16} />{signingOut ? "Saindo…" : "Sair"}
+          </button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8"><Outlet /></main>
+    </div>
+  );
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<ProtectedLayout />} path="/app">
+        <Route element={<Dashboard />} index />
+        <Route element={<Onboarding />} path="onboarding" />
+        <Route element={<Loja />} path="loja" />
+        <Route element={<CadastroProduto />} path="produtos" />
+        <Route element={<CadastroLoja />} path="lojas/nova" />
+        <Route element={<PDV />} path="pdv" />
+        <Route element={<Perfil />} path="perfil" />
+      </Route>
+      <Route element={<Navigate replace to="/app" />} path="*" />
+    </Routes>
+  );
+}
+
+export default function AuthenticatedApp() {
+  return (
+    <ToastProvider>
+      <UserProvider><AppRoutes /></UserProvider>
+    </ToastProvider>
+  );
+}

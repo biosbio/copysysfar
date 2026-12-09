@@ -38,6 +38,8 @@ farmabis-e484b-firebase-adminsdk-fbsvc-a97c830009.json
 # Vercel
 .vercel
 
-# Supabase
-supabase
+# Supabase local secrets/temporary artifacts
 *.supabase
+supabase/.temp/
+supabase/.branches/
+supabase/.env

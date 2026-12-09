@@ -1,89 +1,38 @@
-import React, { useState } from "react";
-import { useUser, useFirestore } from "../contexts";
-import { LucideIcon } from "lucide-react";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { Store } from "lucide-react";
+import { useUser } from "../contexts/AuthContext";
+import { useToast } from "../hooks/useToast";
 
-const CadastroLoja = () => {
+export default function CadastroLoja() {
   const { role } = useUser();
-  const { addDocument } = useFirestore();
+  const { toast } = useToast();
   const [nome, setNome] = useState("");
   const [cnpj, setCnpj] = useState("");
-  const [sucesso, setSucesso] = useState(false);
-  const [erro, setErro] = useState("");
 
-  if (role !== "admin") {
-    return <div className="p-6 text-red-600">Apenas administradores podem cadastrar lojas.</div>;
-  }
+  if (role !== "owner" && role !== "admin" && role !== "manager") return <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Apenas responsáveis e gerentes podem cadastrar lojas.</p>;
 
-  const handleSubmit = async () => {
-    try {
-      await addDocument("stores", {
-        nome,
-        cnpj,
-        status: "ativo",
-        criadoEm: new Date(),
-      });
-      setSucesso(true);
-      setNome("");
-      setCnpj("");
-    } catch (e: any) {
-      setErro(e.message);
-    }
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    toast("Cadastro em preparação", { description: "A gravação será ativada após validar as políticas RLS do PostgreSQL.", variant: "info" });
   };
 
   return (
-    <div className="bg-card p-6 rounded-xl shadow-sm max-w-md w-full">
-      <h2 className="text-lg font-bold text-foreground mb-6">
-        <LucideIcon className="mr-2 h-4 w-4" name="Store2" /> Cadastrar Loja
-      </h2>
-
-      {sucesso && (
-        <div className="bg-green-100 border-green-400 text-green-800 p-4 rounded-md mb-4">
-          Loja cadastrada com sucesso!
-        </div>
-      )}
-
-      {erro && (
-        <div className="bg-red-100 border-red-400 text-red-800 p-4 rounded-md mb-4">
-          {erro}
-        </div>
-      )}
-
-      <form onSubmit={(e) => {
-        e.preventDefault();
-        handleSubmit();
-      }}>
-        <div className="grid grid-cols-1 gap-4 mb-4">
-          <input
-            type="text"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            placeholder="Nome da loja (ex: Farmabis Central)"
-            required
-            className="w-full rounded-md border-border shadow-sm py-2 px-4 focus:outline-none focus:ring-2 focus:ring-primary/50"
-            required
-          />
-          <input
-            type="text"
-            value={cnpj}
-            onChange={(e) => setCnpj(e.target.value)}
-            placeholder="CNPJ (00.000.000/0000-00)"
-            required
-            className="w-full rounded-md border-border shadow-sm py-2 px-4 focus:outline-none focus:ring-2 focus-ring-primary/50"
-            required
-          />
-        </div>
-
+    <section className="max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800"><Store aria-hidden="true" size={22} /></span>
+      <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-950">Cadastrar loja</h1>
+      <p className="mt-2 text-sm leading-6 text-slate-600">Formulário visual pronto. A persistência será ativada com a camada de dados PostgreSQL.</p>
+      <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
         <div>
-          <button
-            type="submit"
-            className="w-full rounded-md py-2.5 px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            Cadastrar Loja
-          </button>
+          <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="store-name">Nome da loja</label>
+          <input className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="store-name" onChange={(event) => setNome(event.target.value)} placeholder="Ex.: Farmabis Centro" required value={nome} />
         </div>
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="store-cnpj">CNPJ</label>
+          <input className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="store-cnpj" onChange={(event) => setCnpj(event.target.value)} placeholder="00.000.000/0000-00" required value={cnpj} />
+        </div>
+        <button className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800" type="submit">Salvar loja</button>
       </form>
-    </div>
+    </section>
   );
-};
-
-export default CadastroLoja;
+}

@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Legacy Firebase is not the target business database. Deny all access
+    // until migration to PostgreSQL/Supabase is complete and this project is retired.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,24 @@
+feature,area,priority,original,clone,notes
+Site público com apresentação do produto,marketing,should,yes,no,Base visual já criada a partir de padrões públicos de SaaS
+Autenticação por email e MFA administrativo,identity,must,unknown,no,Migrar para Supabase Auth e ativar MFA owner/admin
+Provisionar farmácia tenant no registo,onboarding,must,unknown,no,Criar tenant e proprietário de modo atómico
+Identidade visual por tenant,white_label,must,unknown,no,Nome logo cores e dados configuráveis
+Isolamento de utilizadores e dados por tenant,security,must,unknown,no,Regras devem negar por padrão
+Convidar utilizadores e atribuir papéis,identity,must,unknown,no,Proprietário admin gerente caixa visualizador
+Gerir várias lojas por farmácia,stores,must,unknown,no,Escopo tenant e permissão por loja
+Catálogo e stock por loja,inventory,must,unknown,no,Gravação e concorrência ainda pendentes
+Pesquisa e carrinho no PDV,pos,must,unknown,no,Protótipo visual existe; sem persistência
+Registar métodos de pagamento externos,pos,must,unknown,no,Dinheiro cartão Orange Money Mobile Money com confirmação humana
+Cobrança automática ou gateway,payments,skip,no,no,Explicitamente fora do projeto nesta versão
+Relatórios de venda e stock,reports,should,unknown,no,Construir após dados consistentes
+Recuperação de palavra-passe,identity,should,unknown,no,Fluxo não implementado
+Exportação de dados do tenant,admin,should,unknown,no,Importante para portabilidade e suporte
+Auditoria de alterações,security,should,unknown,no,Registar ações administrativas e de venda
+Interface responsiva,ux,must,yes,partial,Página pública e alguns formulários adaptam-se
+Moeda XOF,localization,must,unknown,partial,PDV demonstrativo e formulário usam XOF
+Idiomas português inglês francês,localization,should,unknown,no,Português principal; Inglês e Francês opcionais
+Operação offline do PDV,pos,must,unknown,no,Prioridade por conectividade instável; fila idempotente e reconciliação
+PostgreSQL local e Supabase cloud,infrastructure,must,unknown,no,Decisão do proprietário; PostgreSQL local instalado e Docker disponível
+Lotes validade e alertas,inventory,must,unknown,no,Requisito do documento-base; confirmar regras de validade no piloto
+Fornecedores e compras,purchasing,should,unknown,no,Encomenda receção e preço por lote
+Backup cifrado e restauração,operations,must,unknown,no,Três últimas versões solicitadas; considerar cópia semanal/mensal

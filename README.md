@@ -1,32 +1,48 @@
-# React + TypeScript + Vite
+# Farmabis — SaaS de gestão para farmácias
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Produto web multi-tenant para revenda a farmácias, com identidade visual configurável por cliente, operação em XOF e POS offline prioritário. A documentação consolidada está em [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md), [SECURITY.md](SECURITY.md) e na pasta [replica](replica/recon.md).
 
-Currently, two official plugins are available:
+## Executar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Supabase local
+
+1. Inicie o Docker Desktop.
+2. Execute `npm run db:start` e depois `npx supabase status` para obter a URL e a chave pública local.
+3. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+4. Reinicie o servidor Vite para carregar as variáveis.
+
+`npm run db:reset` recria a base local com as migrations; `npm run db:lint` verifica o schema local. Não use `db:reset` contra produção.
+
+## Verificações
+
+```bash
+npm run build
+npm run lint
+```
+
+## Estado atual do código
+
+- Página pública com apresentação dos recursos e acesso ao sistema.
+- Login e registo com Supabase Auth e onboarding para criar tenant/owner.
+- Interfaces demonstrativas do painel, lojas, produtos e PDV.
+- PDV demonstrativo em XOF (franco CFA da CEDEAO) com confirmação manual de pagamento fora do sistema.
+- A pasta `farmabis/` foi preservada como referência; o build ativo usa a raiz deste repositório.
+
+## Pagamentos
+
+Os pagamentos são feitos fora do Farmabis. O PDV apresenta dinheiro, cartão, Orange Money e Mobile Money. O vendedor confirma manualmente o recebimento; não há integração com gateway nem validação automática. A gravação de vendas reais ainda não está habilitada.
+
+## Migração do backend
+
+O frontend raiz usa Supabase Auth e PostgreSQL/RLS. O SDK, as configurações e a chave Admin locais do Firebase foram removidos do app principal. A pasta `farmabis/` foi preservada como referência histórica e ainda pode conter ficheiros Firebase; não faz parte do build raiz.
+
+O esquema relacional inicial está em [supabase/migrations/20261209000000_initial_saas.sql](supabase/migrations/20261209000000_initial_saas.sql), com cópia legível em [replica/schema.sql](replica/schema.sql). As vendas ainda não têm uma RPC transacional e o POS offline não está implementado.
+
+## Próximo passo técnico
+
+Iniciar Supabase local com Docker e testar o onboarding e RLS com dois tenants antes de persistir qualquer dado comercial. PostgreSQL está instalado no computador do proprietário; Docker está disponível. Ver [replica/architecture.md](replica/architecture.md).
