@@ -12,7 +12,7 @@ npm run dev
 ## Supabase local
 
 1. Inicie o Docker Desktop.
-2. Execute `npm run db:start` e depois `npx supabase status` para obter a URL e a chave pública local.
+2. Execute `npm run db:start` e depois `npx supabase status` para obter a URL e a chave pública local. O comando inicia só Postgres, Auth, Kong e REST para reduzir o uso de recursos.
 3. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
 4. Reinicie o servidor Vite para carregar as variáveis.
 

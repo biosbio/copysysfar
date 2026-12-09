@@ -8,7 +8,7 @@
         "build": "tsc -b && vite build",
         "lint": "oxlint src",
         "preview": "vite preview",
-        "db:start": "supabase start",
+        "db:start": "supabase start --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
         "db:stop": "supabase stop",
         "db:reset": "supabase db reset",
         "db:lint": "supabase db lint --local"

@@ -23,6 +23,8 @@ npm run db:reset
 npm run db:stop
 ```
 
+O script `db:start` inicia apenas PostgreSQL, Auth, Kong e REST. Storage, Studio, Realtime, Mailpit, Analytics e serviços auxiliares ficam excluídos para reduzir o consumo. Quando for desenvolver uploads de logótipo/fotografia, iniciar Storage numa configuração separada ou remover `storage-api,imgproxy` da lista de exclusão.
+
 `db:reset` recria a base **local** e reaplica todas as migrations; não executar contra produção. `db:lint` exige a stack local ativa. O comando `db:start` pode descarregar imagens Docker na primeira execução.
 
 Neste ambiente, o CLI validou `supabase/config.toml`, mas a stack não iniciou porque o daemon Docker não estava disponível. O serviço PostgreSQL 19 aparece instalado no Windows, porém não respondeu em `localhost:5432`; por isso ainda não apliquei nem validei a migration contra um servidor. A configuração local Supabase usa PostgreSQL 17 para alinhar o ambiente containerizado do projeto; confirmar/alinhar a versão antes de escolher o banco cloud.
