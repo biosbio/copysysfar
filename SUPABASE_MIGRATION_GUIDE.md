@@ -36,7 +36,7 @@ Neste ambiente, o CLI validou `supabase/config.toml`, mas a stack não iniciou p
 3. Testar dois utilizadores de tenants diferentes contra cada tabela, RPC, Storage e exportação.
 4. Implementar venda/stock por RPC transacional; as tabelas de venda e auditoria não concedem escrita direta ao browser no schema inicial.
 5. Configurar backups/restauro e MFA administrativo.
-6. Só então adicionar URL e chave pública via variáveis de ambiente do frontend. A `service_role` nunca vai para o browser.
+6. Só então adicionar URL e chave Publishable via variáveis de ambiente do frontend. A Secret/service_role nunca vai para o browser.
 
 ## Migração do código React
 
