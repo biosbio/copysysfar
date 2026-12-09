@@ -5,7 +5,7 @@ Provisionar farmácia tenant no registo,onboarding,must,unknown,no,Criar tenant 
 Identidade visual por tenant,white_label,must,unknown,no,Nome logo cores e dados configuráveis
 Isolamento de utilizadores e dados por tenant,security,must,unknown,no,Regras devem negar por padrão
 Convidar utilizadores e atribuir papéis,identity,must,unknown,no,Proprietário admin gerente caixa visualizador
-Gerir várias lojas por farmácia,stores,must,unknown,no,Escopo tenant e permissão por loja
+Gerir várias lojas por farmácia,stores,must,unknown,partial,Cadastro e listagem protegidos por RLS; edição, inativação e escopo por loja pendentes
 Catálogo e stock por loja,inventory,must,unknown,no,Gravação e concorrência ainda pendentes
 Pesquisa e carrinho no PDV,pos,must,unknown,no,Protótipo visual existe; sem persistência
 Registar métodos de pagamento externos,pos,must,unknown,no,Dinheiro cartão Orange Money Mobile Money com confirmação humana

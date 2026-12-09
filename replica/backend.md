@@ -1,0 +1,20 @@
+# Backend status
+
+## Lojas e isolamento
+
+- `public.stores` tem RLS ativa. Membros ativos podem ler as lojas do seu tenant.
+- A política `stores_write` permite escrita apenas a `owner`, `admin` e `manager` do tenant, tanto na condição `USING` como em `WITH CHECK`.
+- O formulário envia o `tenant_id` carregado no perfil autenticado; o PostgreSQL continua a validar tenant e papel. A chave usada no browser é pública.
+- Validação local: `supabase db lint` sem erros; insert simulado como `owner` permitido e revertido na transação; insert simulado como `cashier` negado por RLS.
+
+## Checklist de segurança
+
+- [x] RLS ativa na tabela `stores`.
+- [x] Política de escrita restringe os papéis e mantém o tenant validado no banco.
+- [x] Formulário e lista consultam dados através do cliente Supabase com RLS.
+- [ ] Testes de isolamento entre dois tenants distintos.
+- [ ] Persistência de catálogo, stock e vendas com autorização e transações específicas.
+- [ ] Limites de frequência para autenticação e recuperação de acesso.
+- [ ] Revisão de backups, restauro, cabeçalhos de segurança e política de privacidade antes de produção.
+
+O resultado de RLS aqui cobre apenas cadastro/leitura de lojas no Supabase local; não representa uma revisão de produção do sistema inteiro.
