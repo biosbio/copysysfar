@@ -15,6 +15,7 @@ const initialUser = {
   brandColor: null,
   logoPath: null,
   lojaId: null,
+  lojaNome: null,
   loading: supabaseConfigured,
   needsOnboarding: false,
   profileError: null,
@@ -69,6 +70,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
       supabase.from("tenants").select("display_name").eq("id", membership.tenant_id).maybeSingle(),
       supabase.from("tenant_branding").select("primary_color, logo_path").eq("tenant_id", membership.tenant_id).maybeSingle(),
     ]);
+    const { data: store } = membership.store_id
+      ? await supabase.from("stores").select("name").eq("id", membership.store_id).maybeSingle()
+      : { data: null };
 
     if (tenantError || brandingError || !tenant) {
       setUser({ ...base, tenantId: membership.tenant_id, loading: false, profileError: "Não foi possível carregar a configuração da farmácia." });
@@ -84,6 +88,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       brandColor: branding?.primary_color ?? null,
       logoPath: branding?.logo_path ?? null,
       lojaId: membership.store_id,
+      lojaNome: store?.name ?? null,
       loading: false,
     });
   }, []);

@@ -6,6 +6,8 @@
 - A política `stores_write` permite escrita apenas a `owner`, `admin` e `manager` do tenant, tanto na condição `USING` como em `WITH CHECK`.
 - O formulário envia o `tenant_id` carregado no perfil autenticado; o PostgreSQL continua a validar tenant e papel. A chave usada no browser é pública.
 - Validação local: `supabase db lint` sem erros; insert simulado como `owner` permitido e revertido na transação; insert simulado como `cashier` negado por RLS.
+- `bootstrap_tenant` cria uma loja principal e vincula o proprietário na mesma transação. A migration `20261209000001_default_store.sql` preenche lojas/membros já existentes sem associação.
+- O perfil carrega o nome da loja associada, enquanto as operações continuam usando o `store_id`.
 
 ## Checklist de segurança
 

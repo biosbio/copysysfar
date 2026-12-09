@@ -12,6 +12,7 @@ export interface UserContextType {
   brandColor: string | null;
   logoPath: string | null;
   lojaId: string | null;
+  lojaNome: string | null;
   loading: boolean;
   needsOnboarding: boolean;
   profileError: string | null;
