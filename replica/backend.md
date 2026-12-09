@@ -11,6 +11,9 @@
 - `platform_admins` separa o operador global das funções de tenant; `moi7-@hotmail.com` é promovido pela migration se a conta Auth já existir quando ela for aplicada.
 - O Admin Geral pode criar tenants para responsáveis com conta já cadastrada, gerir lojas de qualquer tenant e vincular membros existentes a uma loja. Administradores de filial ficam limitados à própria loja nas políticas de operações e edição.
 - Convites e criação de contas Auth ainda dependem de cadastro prévio; envio de convites por email ainda não está implementado.
+- Produtos persistem nome, SKU/barcode, preço XOF, imagem privada e stock inicial por loja através de `create_product_with_stock`.
+- `product-images` aceita imagens privadas JPG/PNG/WebP até 2 MB; a pasta do objeto identifica o tenant e as políticas controlam leitura e gravação.
+- Verificação local das contas demo: seis logins, doze produtos visíveis apenas no tenant autenticado e URLs assinadas para todas as imagens.
 
 ## Checklist de segurança
 
@@ -18,8 +21,10 @@
 - [x] Política de escrita restringe os papéis e mantém o tenant validado no banco.
 - [x] Formulário e lista consultam dados através do cliente Supabase com RLS.
 - [x] Papel global separado e delegação de administrador limitada à loja vinculada.
-- [ ] Testes de isolamento entre dois tenants distintos.
-- [ ] Persistência de catálogo, stock e vendas com autorização e transações específicas.
+- [x] Teste de isolamento de leitura do catálogo entre três tenants de demonstração.
+- [x] Cadastro transacional de produto e stock inicial; preço, SKU/barcode e imagem persistidos.
+- [ ] Revisão/testes de autorização de todas as tabelas e operações de escrita entre tenants.
+- [ ] Movimentos de stock, vendas e pagamentos persistidos em RPC transacional.
 - [ ] Limites de frequência para autenticação e recuperação de acesso.
 - [ ] Revisão de backups, restauro, cabeçalhos de segurança e política de privacidade antes de produção.
 

@@ -1,52 +1,221 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Boxes } from "lucide-react";
+import { Boxes, ImagePlus, PackagePlus } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { useToast } from "../hooks/useToast";
+import { supabase } from "../lib/supabase";
+
+const IMAGE_BUCKET = "product-images";
+const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+const formatCurrency = (value: number) => new Intl.NumberFormat("fr-FR", {
+  style: "currency", currency: "XOF", maximumFractionDigits: 0,
+}).format(value);
+
+type Product = {
+  id: string;
+  name: string;
+  sku: string | null;
+  barcode: string | null;
+  sale_price_xof: number;
+  image_path: string | null;
+  image_url: string | null;
+};
 
 export default function CadastroProduto() {
-  const { role, lojaId } = useUser();
+  const user = useUser();
   const { toast } = useToast();
   const [nome, setNome] = useState("");
-  const [codigo, setCodigo] = useState("");
+  const [barcode, setBarcode] = useState("");
   const [preco, setPreco] = useState("");
   const [estoque, setEstoque] = useState("0");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [stockByProduct, setStockByProduct] = useState<Record<string, number>>({});
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const canManage = role === "owner" || role === "admin" || role === "manager";
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    toast("Cadastro em preparação", { description: "A gravação será ligada ao catálogo PostgreSQL após validar a RLS e o escopo da loja.", variant: "info" });
+  const canManage = user.role === "owner" || user.role === "admin" || user.role === "manager";
+  const scope = user.tenantId && user.lojaId ? `${user.tenantId}:${user.lojaId}` : null;
+  const loading = Boolean(scope && loadedScope !== scope);
+  const imagePreview = useMemo(() => imageFile ? URL.createObjectURL(imageFile) : null, [imageFile]);
+
+  useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview); }, [imagePreview]);
+
+  useEffect(() => {
+    let active = true;
+    if (!user.tenantId || !user.lojaId || !scope) return () => { active = false; };
+
+    void Promise.all([
+      supabase.from("products").select("id,name,sku,barcode,sale_price_xof,image_path")
+        .eq("tenant_id", user.tenantId).eq("is_active", true).order("name"),
+      supabase.from("inventory_movements").select("product_id,quantity_delta")
+        .eq("tenant_id", user.tenantId).eq("store_id", user.lojaId),
+    ]).then(async ([productResult, movementResult]) => {
+      if (!active) return;
+      if (productResult.error || movementResult.error) {
+        setLoadError(true);
+        setLoadedScope(scope);
+        return;
+      }
+
+      const quantities: Record<string, number> = {};
+      for (const movement of movementResult.data ?? []) {
+        quantities[movement.product_id] = (quantities[movement.product_id] ?? 0) + movement.quantity_delta;
+      }
+      const withImages = await Promise.all((productResult.data ?? []).map(async (product) => {
+        if (!product.image_path) return { ...product, image_url: null };
+        const { data } = await supabase.storage.from(IMAGE_BUCKET).createSignedUrl(product.image_path, 3600);
+        return { ...product, image_url: data?.signedUrl ?? null };
+      }));
+      if (!active) return;
+      setProducts(withImages as Product[]);
+      setStockByProduct(quantities);
+      setLoadError(false);
+      setLoadedScope(scope);
+    });
+
+    return () => { active = false; };
+  }, [user.tenantId, user.lojaId, scope, reloadKey]);
+
+  const handleImage = (file: File | undefined) => {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast("Formato não suportado", { description: "Use uma imagem JPG, PNG ou WebP.", variant: "error" });
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      toast("Imagem muito grande", { description: "O limite por imagem é 2 MB.", variant: "error" });
+      return;
+    }
+    setImageFile(file);
   };
 
-  if (!lojaId) return <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Vincule uma loja à sua conta antes de cadastrar produtos.</p>;
-  if (!canManage) return <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Apenas responsáveis e gerentes podem cadastrar produtos.</p>;
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canManage || !user.tenantId || !user.lojaId) return;
+    const name = nome.trim();
+    const code = barcode.trim();
+    const price = Number(preco);
+    const quantity = Number(estoque);
+    if (!Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(quantity) || quantity < 0) {
+      toast("Confira os valores", { description: "Preço e estoque devem ser números inteiros iguais ou maiores que zero.", variant: "error" });
+      return;
+    }
+
+    setSaving(true);
+    const productId = crypto.randomUUID();
+    const extension = imageFile?.type === "image/png" ? "png" : imageFile?.type === "image/webp" ? "webp" : "jpg";
+    const imagePath = imageFile ? `${user.tenantId}/${productId}/${crypto.randomUUID()}.${extension}` : null;
+    if (imageFile && imagePath) {
+      try {
+        const { error: uploadError } = await supabase.storage.from(IMAGE_BUCKET).upload(imagePath, imageFile, {
+          contentType: imageFile.type, cacheControl: "3600", upsert: false,
+        });
+        if (uploadError) throw uploadError;
+      } catch {
+        setSaving(false);
+        toast("Imagem não enviada", { description: "Confirme se o Storage local está iniciado e tente novamente.", variant: "error" });
+        return;
+      }
+    }
+
+    let result: { data: string | null; error: { code: string; message: string } | null };
+    try {
+      result = await supabase.rpc("create_product_with_stock", {
+        target_tenant: user.tenantId,
+        target_store: user.lojaId,
+        product_id: productId,
+        product_name: name,
+        product_barcode: code,
+        unit_price_xof: price,
+        initial_quantity: quantity,
+        image_path: imagePath,
+      });
+    } catch {
+      result = { data: null, error: { code: "NETWORK", message: "Network error" } };
+    }
+    setSaving(false);
+
+    if (result.error || !result.data) {
+      if (imagePath) await supabase.storage.from(IMAGE_BUCKET).remove([imagePath]);
+      const duplicate = result.error?.code === "23505";
+      toast(duplicate ? "Código já cadastrado" : "Produto não salvo", {
+        description: duplicate
+          ? "Este código de barras já pertence a outro produto desta farmácia."
+          : "Confirme a loja, a permissão da sua conta e a ligação ao banco.",
+        variant: "error",
+      });
+      return;
+    }
+
+    setNome(""); setBarcode(""); setPreco(""); setEstoque("0"); setImageFile(null);
+    toast("Produto cadastrado", { description: `Código do produto: ${code}`, variant: "success" });
+    setReloadKey((current) => current + 1);
+  };
+
+  if (!user.lojaId) return <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Vincule uma loja à sua conta antes de consultar o catálogo.</p>;
 
   return (
-    <section className="max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800"><Boxes aria-hidden="true" size={22} /></span>
-      <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-950">Cadastrar produto</h1>
-      <p className="mt-2 text-sm leading-6 text-slate-600">Adicione as informações do produto. A integração persistente com PostgreSQL ainda está pendente.</p>
-      <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="product-name">Nome</label>
-          <input className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="product-name" onChange={(event) => setNome(event.target.value)} required value={nome} />
-        </div>
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="product-code">Código de barras</label>
-          <input className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="product-code" onChange={(event) => setCodigo(event.target.value)} required value={codigo} />
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="product-price">Preço (XOF)</label>
-            <input className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="product-price" min="0" onChange={(event) => setPreco(event.target.value)} required step="1" type="number" value={preco} />
+    <div className="space-y-7">
+      <header>
+        <p className="text-sm font-semibold text-emerald-700">Catálogo · {user.lojaNome ?? "Loja"}</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Produtos</h1>
+        <p className="mt-2 text-slate-600">O código do produto é gerado a partir do código de barras e compartilhado no catálogo da farmácia.</p>
+      </header>
+
+      {canManage && <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div className="flex items-center gap-3"><PackagePlus className="text-emerald-800" size={22} /><h2 className="text-lg font-bold text-slate-950">Cadastrar produto</h2></div>
+        <form className="mt-6 grid gap-5 md:grid-cols-2" onSubmit={(event) => void handleSubmit(event)}>
+          <label className="text-sm font-semibold text-slate-700">Nome do produto
+            <input className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" maxLength={160} onChange={(event) => setNome(event.target.value)} required value={nome} />
+          </label>
+          <label className="text-sm font-semibold text-slate-700">Código de barras
+            <input autoComplete="off" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" maxLength={80} onChange={(event) => setBarcode(event.target.value)} required value={barcode} />
+            <span className="mt-2 block text-xs font-normal text-slate-500">Código do produto: <span className="font-mono">{barcode.trim() || "será igual ao código de barras"}</span></span>
+          </label>
+          <label className="text-sm font-semibold text-slate-700">Preço de venda (XOF)
+            <input className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" min="0" onChange={(event) => setPreco(event.target.value)} required step="1" type="number" value={preco} />
+          </label>
+          <label className="text-sm font-semibold text-slate-700">Estoque inicial nesta loja
+            <input className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" min="0" onChange={(event) => setEstoque(event.target.value)} required step="1" type="number" value={estoque} />
+          </label>
+          <label className="text-sm font-semibold text-slate-700 md:col-span-2">Foto do produto (JPG, PNG ou WebP, até 2 MB)
+            <span className="mt-2 flex min-h-28 cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 p-4 text-sm text-slate-600 hover:border-emerald-700">
+              {imagePreview ? <img alt="Pré-visualização do produto" className="h-24 w-24 rounded-xl object-cover" src={imagePreview} /> : <ImagePlus aria-hidden="true" size={22} />}
+              <span>{imageFile?.name ?? "Escolher imagem"}</span>
+              <input accept="image/jpeg,image/png,image/webp" className="sr-only" key={imageFile?.name ?? "empty-image"} onChange={(event) => handleImage(event.target.files?.[0])} type="file" />
+            </span>
+          </label>
+          <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60 md:col-span-2 md:justify-self-start" disabled={saving} type="submit">
+            <PackagePlus size={17} />{saving ? "Salvando produto…" : "Salvar produto e estoque"}
+          </button>
+        </form>
+      </section>}
+
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-4"><h2 className="text-xl font-bold text-slate-950">Catálogo da farmácia</h2><span className="text-sm text-slate-500">{products.length} produto(s)</span></div>
+        {loading ? <p className="text-sm text-slate-600">Carregando catálogo…</p> : loadError ? (
+          <p className="rounded-2xl bg-red-50 p-5 text-sm text-red-800">Não foi possível carregar o catálogo/estoque desta loja.</p>
+        ) : products.length ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {products.map((product) => (
+              <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" key={product.id}>
+                {product.image_url ? <img alt={product.name} className="h-44 w-full object-cover" loading="lazy" src={product.image_url} /> : (
+                  <div className="grid h-44 place-items-center bg-emerald-50 text-emerald-800"><Boxes aria-hidden="true" size={42} /></div>
+                )}
+                <div className="space-y-2 p-4">
+                  <h3 className="font-bold text-slate-950">{product.name}</h3>
+                  <p className="text-xs text-slate-500">Código: <span className="font-mono">{product.sku ?? product.barcode ?? "—"}</span></p>
+                  <p className="text-xs text-slate-500">Barras: <span className="font-mono">{product.barcode ?? "—"}</span></p>
+                  <div className="flex items-center justify-between gap-2 pt-2"><span className="font-bold text-emerald-800">{formatCurrency(product.sale_price_xof)}</span><span className="text-xs text-slate-600">Estoque: {stockByProduct[product.id] ?? 0}</span></div>
+                </div>
+              </article>
+            ))}
           </div>
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="product-stock">Estoque inicial</label>
-            <input className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" id="product-stock" min="0" onChange={(event) => setEstoque(event.target.value)} required step="1" type="number" value={estoque} />
-          </div>
-        </div>
-        <button className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800" type="submit">Cadastrar produto</button>
-      </form>
-    </section>
+        ) : <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">Ainda não há produtos nesta farmácia.</p>}
+      </section>
+    </div>
   );
 }

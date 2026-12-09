@@ -1,26 +1,28 @@
 feature,area,priority,original,clone,notes
-Site público com apresentação do produto,marketing,should,yes,no,Base visual já criada a partir de padrões públicos de SaaS
-Autenticação por email e MFA administrativo,identity,must,unknown,no,Migrar para Supabase Auth e ativar MFA owner/admin
-Provisionar farmácia tenant no registo,onboarding,must,unknown,no,Criar tenant e proprietário de modo atómico
-Identidade visual por tenant,white_label,must,unknown,no,Nome logo cores e dados configuráveis
-Isolamento de utilizadores e dados por tenant,security,must,unknown,no,Regras devem negar por padrão
-Convidar utilizadores e atribuir papéis,identity,must,unknown,no,Proprietário admin gerente caixa visualizador
+Site público com apresentação do produto,marketing,should,yes,yes,Página pública funcional; conteúdo legal e comercial final ainda precisa de revisão
+Autenticação por email e MFA administrativo,identity,must,unknown,partial,Login/cadastro Supabase Auth; MFA administrativo e recuperação de senha pendentes
+Provisionar farmácia tenant no registo,onboarding,must,unknown,yes,"Criar tenant, proprietário e loja principal de modo atómico"
+Identidade visual por tenant,white_label,must,unknown,partial,Nome e cores são carregados; aplicação completa de branding e upload de logo pendentes
+Isolamento de utilizadores e dados por tenant,security,must,unknown,partial,RLS local e limites por loja implementados; falta revisão abrangente entre tenants e produção
+Convidar utilizadores e atribuir papéis,identity,must,unknown,partial,Contas existentes podem ser vinculadas; convites por email ainda pendentes
 Gerir várias lojas por farmácia,stores,must,unknown,yes,Cadastro edição e inativação com permissões por tenant e loja
-Administração global de farmácias clientes,platform_admin,must,unknown,partial,Admin Geral cria tenants e gere lojas; convites por email ainda pendentes
+Administração global de farmácias clientes,platform_admin,must,unknown,partial,Admin Geral cria tenants e gere lojas; convite e criação de contas ainda pendentes
 Vincular membros e administradores a lojas,teams,must,unknown,partial,Gestão associa contas existentes por papel e loja; criação de conta e convite ainda pendentes
-Catálogo e stock por loja,inventory,must,unknown,no,Gravação e concorrência ainda pendentes
+Catálogo e stock por loja,inventory,must,unknown,partial,"Cadastro com foto; SKU igual ao código de barras; preço XOF e stock inicial. Ajustes, lotes e validade pendentes"
+Imagens de produto privadas,inventory,should,unknown,yes,Upload JPG PNG WebP até 2 MB com Storage privado e permissão por tenant
+Gerar código do produto a partir do código de barras,inventory,must,unknown,yes,SKU e código de barras usam o mesmo valor e têm unicidade por farmácia
 Pesquisa e carrinho no PDV,pos,must,unknown,no,Protótipo visual existe; sem persistência
-Registar métodos de pagamento externos,pos,must,unknown,no,Dinheiro cartão Orange Money Mobile Money com confirmação humana
+Registar métodos de pagamento externos,pos,must,unknown,partial,Interface de confirmação manual existe; integração com vendas persistidas pendente
 Cobrança automática ou gateway,payments,skip,no,no,Explicitamente fora do projeto nesta versão
 Relatórios de venda e stock,reports,should,unknown,no,Construir após dados consistentes
 Recuperação de palavra-passe,identity,should,unknown,no,Fluxo não implementado
 Exportação de dados do tenant,admin,should,unknown,no,Importante para portabilidade e suporte
 Auditoria de alterações,security,should,unknown,no,Registar ações administrativas e de venda
 Interface responsiva,ux,must,yes,partial,Página pública e alguns formulários adaptam-se
-Moeda XOF,localization,must,unknown,partial,PDV demonstrativo e formulário usam XOF
+Moeda XOF,localization,must,unknown,yes,Preço e estoque persistentes com XOF como inteiro sem casas decimais
 Idiomas português inglês francês,localization,should,unknown,no,Português principal; Inglês e Francês opcionais
 Operação offline do PDV,pos,must,unknown,no,Prioridade por conectividade instável; fila idempotente e reconciliação
-PostgreSQL local e Supabase cloud,infrastructure,must,unknown,no,Decisão do proprietário; PostgreSQL local instalado e Docker disponível
+PostgreSQL local e Supabase cloud,infrastructure,must,unknown,partial,Stack Supabase local pronta; projeto cloud de produção não configurado
 Lotes validade e alertas,inventory,must,unknown,no,Requisito do documento-base; confirmar regras de validade no piloto
 Fornecedores e compras,purchasing,should,unknown,no,Encomenda receção e preço por lote
 Backup cifrado e restauração,operations,must,unknown,no,Três últimas versões solicitadas; considerar cópia semanal/mensal

@@ -24,24 +24,25 @@
 | S01 | Página pública | `/` | Apresentar o produto e levar a contacto/acesso | Header, hero, funcionalidades, benefícios, métricas, CTA, footer | responsivo; CTA |
 | S02 | Acesso e registo | `/login` | Autenticar ou iniciar criação de conta | formulário, alternância login/registo, mensagens toast | carregando, erro, login, registo |
 | S03 | Painel | `/app` | Resumo da operação da farmácia | navegação autenticada, conteúdo do painel | carregando, sem dados |
-| S04 | Lojas | `/app/loja` | Consultar lojas da farmácia | lista/estado vazio | integração de dados pendente |
-| S05 | Criar loja | `/app/lojas/nova` | Adicionar uma unidade | formulário de loja | validação; persistência pendente |
-| S06 | Produtos | `/app/produtos` | Criar e gerir catálogo e stock | formulário/tabela de produtos | sem loja; sem permissão; persistência pendente |
+| S04 | Lojas | `/app/loja` | Consultar lojas da farmácia | lista/estado vazio | dados do tenant; permissões aplicadas |
+| S05 | Criar loja | `/app/lojas/nova` | Adicionar uma unidade | formulário de loja | validação; cadastro persistente |
+| S06 | Produtos | `/app/produtos` | Criar e consultar catálogo e stock inicial | formulário, upload de imagem, cards e código de barras | sem loja; sem permissão; catálogo vazio; erro de upload |
 | S07 | PDV | `/app/pdv` | Registar uma venda com confirmação manual | pesquisa de produto, carrinho, métodos de pagamento | carrinho vazio, venda demo, confirmação manual; persistência pendente |
 | S08 | Perfil | `/app/perfil` | Ver dados e papel do utilizador | cartão de perfil | autenticado |
 | S09 | Configuração da farmácia | a criar | Definir identidade visual e dados do tenant | nome, logo, cores, moeda, dados fiscais | primeira configuração, edição, validação |
 | S10 | Utilizadores e convites | a criar | Adicionar membros e atribuir papéis | lista, convite, seletor de papel | vazio, convite pendente, erro/permissão |
+| S11 | Administração geral | `/app/gestao` | Administrar tenants, lojas e acessos | criação de farmácia, seletor de tenant, edição de lojas, vínculo de contas | sem tenants, tenant selecionado, conta existente, conta não cadastrada, permissão negada |
 
 ## Fluxos principais
 
 **F01 — Criar farmácia e personalizar**
 S01 → S02 (registo) → criar tenant e utilizador proprietário atomicamente → S09 → S03. O proprietário recebe acesso apenas ao tenant criado.
 
-**F02 — Convidar equipa**
-S03 → S10 → emitir convite → membro aceita → perfil fica associado ao mesmo tenant e recebe papel limitado. Convites e aceitação ainda não existem.
+**F02 — Associar equipa**
+S03 → S11 → selecionar farmácia/loja → vincular conta já cadastrada → perfil recebe papel e escopo de loja. Convites e cadastro Auth pelo admin ainda não existem.
 
 **F03 — Configurar operação**
-S03 → S05 → S06 → associar produto a loja → consultar catálogo. A persistência ainda está pendente na aplicação.
+S03 → S05 → S06 → criar produto, foto, barcode/SKU, preço XOF e stock inicial → consultar cards do catálogo. Ajustes de stock, lotes e validade ainda não existem.
 
 **F04 — Registar venda**
 S03 → S07 → pesquisar/adicionar artigos → selecionar dinheiro/cartão/Orange Money/Mobile Money → vendedor confirma recebimento fora do sistema → guardar venda e atualizar stock numa operação consistente. Hoje é apenas demonstração; não há gravação.
