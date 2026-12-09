@@ -44,7 +44,7 @@
 S01 → S02 (registo) → criar tenant, utilizador proprietário e loja principal atomicamente → `/app/gestao` para editar nome, cores, logo e rodapé → S03. O proprietário recebe acesso ao tenant criado. A fotografia da farmácia não tem fluxo de edição.
 
 **F02 — Associar equipa**
-S03 → S11 → selecionar farmácia/loja → vincular conta já cadastrada ou enviar convite por email → destinatário confirma email → associação `invited` passa a `active`; gestão pode suspender/revogar com motivo e trilha auditada. Publicação Edge Function e SMTP cloud ainda são configuração externa.
+S03 → S11 → selecionar farmácia/loja → vincular conta já cadastrada ou enviar convite por email → destinatário confirma email → associação `invited` passa a `active`; gestão pode suspender/revogar com motivo e trilha auditada. A Edge Function está publicada; envio externo ainda depende de SMTP e URL pública.
 
 **F03 — Configurar operação**
 S03 → S05 → S06 → criar produto, foto privada, barcode/SKU, preço XOF e stock inicial → receber/ajustar lotes com validade → consultar alertas e saldo. Gestão também cadastra fornecedor e recebe compra com custo/lote/validade em transação.

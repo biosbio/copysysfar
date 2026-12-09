@@ -9,13 +9,13 @@ Revisão: 2026-12-09. O código foi revisto contra migrations, telas e scripts. 
 - **Backend:** Supabase local em Docker ativo e lint sem erros. Staging `Saasfarmabis` criado em Paris (`eu-west-3`), ref `kvpahdmcpwzzigkuisgt`; as 23 migrations foram aplicadas e `invite-member` foi publicada.
 - **Frontend:** `npm run build` aprovado; `npm run lint` terminou com código 0 e sem avisos.
 - **QA local:** `npm run test:e2e` aprovado (9/9) em Chromium; RLS do cenário de gerente, login/acessibilidade, 9 rotas autenticadas responsivas, POS offline e caixa cobertos.
-- SMTP local/Mailpit foi validado. No cloud, os secrets de convite ainda apontam para localhost; não há SMTP externo, URL pública/redirects finais, teste com destinatário real, teste em terminais físicos ou destino externo de backup configurados.
+- SMTP local/Mailpit foi validado. Auth e secrets de convite no cloud aceitam apenas localhost; não há SMTP externo, frontend público/redirects finais, teste com destinatário real, teste em terminais físicos ou destino externo de backup configurados.
 - Procedimento e estado do staging: [cloud-staging.md](cloud-staging.md).
 
 ## Seis requisitos obrigatórios ainda não fechados
 
 1. **Isolamento multi-tenant — papéis principais validados localmente; cobertura de recursos ainda parcial.** Testes E2E percorrem owner, admin de filial, manager, pharmacist, cashier e viewer: isolamento entre tenants, estoque de filial, escrita forjada, dashboard, checkout legado/seguro e Storage. Owner/admin foram verificados sem AAL2 e com claim AAL2 assinado localmente; admin não lê nem altera membro de outra filial. Falta cobrir todos os recursos/RPCs, relatórios e exportações e validar MFA real em staging.
-2. **Convites — fluxo local aprovado; implantação cloud feita, envio real pendente.** Owner autenticado com TOTP AAL2 enviou convite via Edge Function local; SMTP entregou ao Mailpit; link confirmou o destinatário e ativou o papel; auditoria registrada. `invite-member` está publicada no staging e valida explicitamente o JWT. Falta configurar SMTP de Auth, URL pública e allowlist de redirects; depois repetir com destinatário real.
+2. **Convites — fluxo local aprovado; implantação cloud feita, envio real pendente.** Owner autenticado com TOTP AAL2 enviou convite via Edge Function local; SMTP entregou ao Mailpit; link confirmou o destinatário e ativou o papel; auditoria registrada. `invite-member` está publicada no staging e valida explicitamente o JWT. Falta configurar SMTP de Auth, publicar a URL pública e ampliar a allowlist; depois repetir com destinatário real.
 3. **Responsividade — validada em Chromium, pendente em hardware.** axe e overflow foram verificados na landing em 360/390/768/1280 px e em 9 rotas autenticadas em 375/768 px. Falta teclado/leitor de ecrã, zoom e conferência em telefones/tablets reais.
 4. **PDV offline — fluxo principal aprovado localmente; conflito parcial.** E2E provou catálogo cacheado, venda enfileirada, persistência após reload offline e uma única sincronização ao reconectar. IndexedDB mantém estado por tenant/loja e sinaliza divergências para revisão. Falta decisão gerencial para resolver/cancelar divergências sem perder reconciliação de caixa/stock, além de rede intermitente prolongada e recuperação/atualização em dispositivos reais.
 5. **Supabase cloud — parcial.** Staging foi criado e migrado em Paris; o modo Vite `sasfarma` aponta para ele e a função de convites está implantada. Produção separada, URL pública, redirects de Auth, SMTP e validação de políticas com usuários cloud ainda faltam.
@@ -45,7 +45,7 @@ Revisão: 2026-12-09. O código foi revisto contra migrations, telas e scripts. 
 
 ## Próximas ações para concluir os itens parciais
 
-1. Configurar SMTP de Auth e redirects no staging; trocar `APP_URL`/`APP_ALLOWED_ORIGINS` de localhost pela origem pública do app e validar convite com um usuário real. Migrations e Edge Function já estão implantadas.
+1. Configurar SMTP de Auth, publicar o frontend e trocar Site URL, redirects e `APP_URL`/`APP_ALLOWED_ORIGINS` de localhost pela origem pública; validar convite com um usuário real. Migrations e Edge Function já estão implantadas.
 2. Executar matriz de autorização com contas de cada papel e tenants/lojas distintos; cobrir tabelas, RPCs, Storage e exports.
 3. Configurar o bucket e as credenciais S3 e destinatário público `age`; rodar cópia, restaurar em banco isolado e medir RPO/RTO.
 4. Verificar POS offline e responsividade em dispositivos reais e registar os resultados.

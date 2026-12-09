@@ -22,12 +22,12 @@
 - Exportação paginada de dados do tenant em JSON está disponível para owner/Admin Geral e regista contagens na auditoria.
 - Fornecedores e receção de compras gravam pedido, itens, lote, custo, stock e auditoria atomicamente. Caixa grava abertura/fecho, contagem e diferença esperada auditada. Estorno restaura stock e preserva a venda original.
 - Recuperação de palavra-passe e fluxo TOTP MFA estão implementados. MFA é exigido no app para owner/admin e Admin Geral; testar com configuração Auth de staging antes de produção.
-- O convite foi testado localmente de ponta a ponta com TOTP AAL2, Mailpit, confirmação do link, ativação da associação e auditoria. A função valida explicitamente o JWT ao consultar user/claims. `invite-member` está publicada no staging e `APP_URL`/CORS estão temporariamente limitados a localhost; SMTP externo, redirects permitidos e teste com destinatário real continuam pendentes.
+- O convite foi testado localmente de ponta a ponta com TOTP AAL2, Mailpit, confirmação do link, ativação da associação e auditoria. A função valida explicitamente o JWT ao consultar user/claims. `invite-member` está publicada; Auth e `APP_URL`/CORS do staging aceitam localhost. SMTP externo, URL pública/redirects finais e teste com destinatário real continuam pendentes.
 - Buckets privados de imagens de produto e branding têm políticas por tenant e limite configurado.
 
 ## Pendências funcionais e operacionais
 
-- Configurar SMTP de Auth e redirects permitidos no staging, substituir os secrets de localhost pela URL real do app e enviar um teste externo com destinatário escolhido.
+- Configurar SMTP personalizado de Auth, publicar o frontend, substituir redirects e secrets de localhost pela URL pública e enviar um teste externo com destinatário escolhido.
 - Validar sincronização offline em terminais reais, rede intermitente e recuperação de dados de navegador.
 - Revisar RLS/autorização negativamente para cada papel, loja, RPC, Storage, relatório e exportação; lint não equivale a auditoria.
 - Configurar projeto de produção, destino S3 e políticas de backup; executar backup e ensaio de restauração em ambiente isolado.

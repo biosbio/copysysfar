@@ -4,7 +4,7 @@ Autenticação por email e MFA administrativo,identity,must,unknown,yes,Login re
 Provisionar farmácia tenant no registo,onboarding,must,unknown,yes,"Criar tenant, proprietário e loja principal de modo atómico"
 Identidade visual por tenant,white_label,must,unknown,yes,Editor salva nome cores rodapé logo e foto; aplica foto no painel e cor primária na interface com validação de contraste
 Isolamento de utilizadores e dados por tenant,security,must,unknown,partial,RLS está ativo e lint local passa; revisão abrangente entre papéis/tenants e validação cloud pendentes
-Convidar utilizadores e atribuir papéis,identity,must,unknown,partial,Convites com Edge Function MFA, papel/loja e aceite após confirmação; falta publicar/configurar SMTP em cloud
+Convidar utilizadores e atribuir papéis,identity,must,unknown,partial,Convites com Edge Function MFA, papel/loja e aceite após confirmação; função publicada em staging; falta SMTP externo, URL pública e teste real
 Gerir várias lojas por farmácia,stores,must,unknown,yes,Cadastro edição e inativação com permissões por tenant e loja
 Administração global de farmácias clientes,platform_admin,must,unknown,yes,Admin Geral cria e gere tenants, lojas, marca, membros e exportações; convite depende da configuração cloud
 Vincular membros e administradores a lojas,teams,must,unknown,yes,Associação por papel/loja, convite, aceite, suspensão e revogação com trilha auditada

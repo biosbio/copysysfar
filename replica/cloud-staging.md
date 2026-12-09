@@ -11,6 +11,8 @@ Estado verificado em 2026-12-09.
 - Estado: ativo.
 - As migrations `20261209000000`–`20261209000022` (23 no total) foram aplicadas e conferidas no histórico remoto.
 - Edge Function `invite-member` publicada. A preflight CORS de `http://localhost:5173` respondeu 200; chamada sem sessão foi rejeitada com 401.
+- Auth `Site URL` e redirects configurados para o staging local: `http://localhost:5173` e `http://127.0.0.1:5173/**`.
+- Ainda não há frontend público nem SMTP personalizado. O provedor padrão do Supabase permanece sujeito às restrições da plataforma.
 
 ## Executar a aplicação contra staging
 
@@ -24,7 +26,7 @@ O comando padrão `npm run dev` continua usando o Supabase local em Docker, conf
 
 ## Convites — próximos passos
 
-Os secrets da Edge Function `APP_URL` e `APP_ALLOWED_ORIGINS` estão limitados a `localhost:5173` para teste manual local. Convites reais ainda não foram enviados.
+Os secrets da Edge Function `APP_URL` e `APP_ALLOWED_ORIGINS` estão limitados a `localhost:5173` para teste manual local. A configuração Auth local está alinhada; origem pública e redirects finais dependem da publicação do frontend. Convites reais ainda não foram enviados.
 
 Antes de validar entrega externa:
 

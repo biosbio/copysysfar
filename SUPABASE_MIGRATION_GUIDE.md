@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-O frontend da raiz usa Supabase Auth e PostgreSQL. A stack Supabase local em Docker está ativa; migrations `20261209000000` a `20261209000022` estão aplicadas e `npm run db:lint` terminou sem erros. O staging cloud `Saasfarmabis` está criado na organização FARMABIS, região Paris (`eu-west-3`), ref `kvpahdmcpwzzigkuisgt`; as mesmas 23 migrations foram aplicadas e a função `invite-member` foi publicada. A pasta `farmabis/` é uma referência histórica e não faz parte do build da raiz.
+O frontend da raiz usa Supabase Auth e PostgreSQL. A stack Supabase local em Docker está ativa; migrations `20261209000000` a `20261209000022` estão aplicadas e `npm run db:lint` terminou sem erros. O staging cloud `Saasfarmabis` está criado na organização FARMABIS, região Paris (`eu-west-3`), ref `kvpahdmcpwzzigkuisgt`; as mesmas 23 migrations foram aplicadas e a função `invite-member` foi publicada. Auth aceita temporariamente redirects locais (`localhost:5173`); frontend público e SMTP personalizado ainda não existem. A pasta `farmabis/` é uma referência histórica e não faz parte do build da raiz.
 
 O ambiente local é a referência para testar Auth, RLS, Storage e migrations. Não publicar nem partilhar as chaves de desenvolvimento apresentadas pelo comando `npx supabase status`; o frontend deve receber somente a Publishable key local ou de um ambiente correspondente.
 
