@@ -53,19 +53,21 @@ Dinheiro é guardado como inteiro em XOF, sem casas decimais. Cada linha de vend
 
 ## Fluxos e rotas
 
-| Rota/ação | Autorização | Resultado esperado |
+| Rota/ação | Autorização | Resultado/estado atual |
 | --- | --- | --- |
-| `/` | público | Apresentação própria do SaaS |
-| `/login` | público | Login e recuperação de acesso |
-| cadastro + `bootstrap_tenant` | sessão recém-criada; função valida `auth.uid()` | Criar tenant, owner e branding atomicamente |
-| `/app` | membro ativo | Painel da farmácia atual |
-| `/app/configuracao` | admin/owner | Perfil da farmácia e personalização |
-| `/app/equipe` | admin/owner | Convites, papéis e suspensão |
-| `/app/lojas` | manager/admin | Lojas do tenant |
-| `/app/produtos` | papel autorizado | Catálogo, lote e stock |
-| `/app/pdv` | cashier/pharmacist/manager/admin | Venda offline/online e confirmação manual externa |
-| `/app/compras` | manager/admin | Pedido e entrada de stock |
-| `/app/relatorios` | manager/admin | Relatórios e exportação |
+| `/` | público | Apresentação do produto — implementada |
+| `/login` | público | Login, registo e recuperação — implementados |
+| cadastro + `bootstrap_tenant` | sessão recém-criada; função valida `auth.uid()` | Tenant, owner e loja principal atomicamente — implementados |
+| `/app` | membro ativo | Painel com indicadores da loja |
+| `/app/gestao` | Admin Geral/owner/admin | Gestão de tenants, lojas, branding, membros, convites e exportação |
+| `/app/loja` e `/app/lojas/nova` | papel autorizado | Consulta/cadastro de lojas — implementados |
+| `/app/produtos` | papel autorizado | Catálogo, lotes, validade e stock — implementados |
+| `/app/pdv` | cashier/pharmacist/manager/admin | Venda online/offline, confirmação manual e reconciliação de conflitos |
+| `/app/vendas` | membro da loja | Histórico de vendas — implementado |
+| `/app/relatorios` | owner/admin/manager | Resumo, margem rastreável, alertas, CSV e impressão/PDF |
+| `/app/auditoria` | owner/Admin Geral | Consulta de eventos registados — parcial |
+| `/app/compras` | owner/admin/manager | Fornecedores e recebimento de mercadoria por lote |
+| `/app/caixa` | owner/admin/manager/cashier | Abrir/fechar sessão, contar caixa e reconciliar diferenças |
 
 ## Sincronização offline
 
@@ -92,14 +94,13 @@ Nome, logótipo, fotografia, paleta e rodapé são dados/configurações do tena
 
 ## Plano de construção
 
-1. Iniciar Supabase local por Docker; aplicar migration e rever RLS/função bootstrap.
-2. Validar auth, onboarding tenant e isolamento com duas farmácias.
-3. Implementar persistência de lojas, produtos e lotes.
-4. Criar RPC de venda idempotente que atualiza stock e confirmação manual numa transação.
-5. Implementar cache IndexedDB e sincronização; validar offline em terminais reais.
-6. Equipe, convites, compras, caixa, relatórios, exportação e auditoria.
-7. Revisão de segurança, cópias/restauro, requisitos fiscais, piloto e depois produção Supabase.
+1. **Concluído localmente:** iniciar Supabase em Docker, aplicar as 23 migrations e executar `db:lint` sem erros (2026-12-09).
+2. **Implementado localmente:** Auth, onboarding, gestão de loja, catálogo, branding, convites, vendas e autorização por função/loja.
+3. **Implementado localmente:** lotes/validade, fila offline IndexedDB, sincronização idempotente, revisão explícita de divergências, compras, caixa, estornos, relatórios e exportação.
+4. **Parcial:** testar offline e interface responsiva em dispositivos reais; concluir revisão negativa abrangente de RLS, RPCs, Storage e exportações.
+5. **Pendente de configuração:** SMTP/URL pública no staging, destino e segredos de backup, execução do backup e restauro ensaiado; confirmar obrigações fiscais/contratuais com piloto.
+6. **Pendente antes de produção:** projeto cloud de produção, revisão de segurança independente, backups/restauração, monitoramento, requisitos fiscais/contratuais e piloto.
 
 ## Estimativa
 
-Produto completo: XL. Primeira fatia vendável continua exigindo RLS, onboarding, branding, POS básico, segurança de acesso e recuperação de dados. Os riscos mais altos são isolamento multi-tenant, sincronização offline e concorrência no stock. Consultar `recon.md` e `features.csv` para mapa de ecrãs e prioridades.
+Produto completo: XL. Fluxos principais de operação estão implementados localmente. Antes de produção ainda falta configurar cloud, SMTP e backup externo, testar restauração e offline em dispositivos reais, revisar autorização de ponta a ponta e confirmar requisitos fiscais. Consultar `recon.md`, `features.csv` e `parity.md` para estado atualizado.

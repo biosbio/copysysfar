@@ -40,7 +40,8 @@ export default function TenantDataExport({ tenantId, tenantSlug, allowed }: { te
         let offset = 0;
         while (true) {
           setStatus(`Lendo ${table} · ${rows.length.toLocaleString("pt-PT")} registos`);
-          const { data, error } = await supabase.from(table as never).select(columns as never).eq("tenant_id", tenantId).range(offset, offset + pageSize - 1);
+          const scopeColumn = table === "tenants" ? "id" : "tenant_id";
+          const { data, error } = await supabase.from(table as never).select(columns as never).eq(scopeColumn as never, tenantId).range(offset, offset + pageSize - 1);
           if (error) throw new Error(`Falha ao exportar ${table}.`);
           const page = data ?? [];
           rows.push(...page);
@@ -49,6 +50,11 @@ export default function TenantDataExport({ tenantId, tenantSlug, allowed }: { te
         }
         datasets[table] = rows;
       }
+      const { error: auditError } = await supabase.rpc("record_tenant_export", {
+        target_tenant: tenantId,
+        table_counts: Object.fromEntries(Object.entries(datasets).map(([table, rows]) => [table, rows.length])),
+      });
+      if (auditError) throw new Error("Não foi possível registrar a exportação na auditoria.");
       const payload = {
         format: "farmabis-tenant-export",
         version: 1,

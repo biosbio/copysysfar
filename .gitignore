@@ -43,3 +43,6 @@ farmabis-e484b-firebase-adminsdk-fbsvc-a97c830009.json
 supabase/.temp/
 supabase/.branches/
 supabase/.env
+/playwright-report/
+/test-results/
+/e2e/.state/

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { Box, LayoutDashboard, LogOut, Package, ReceiptText, ScrollText, Shield, Store, UserRound, ChartNoAxesCombined } from "lucide-react";
+import { Box, LayoutDashboard, LogOut, Package, ReceiptText, ScrollText, Shield, Store, UserRound, ChartNoAxesCombined, ShoppingCart, CircleDollarSign } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { UserProvider } from "../contexts/UserProvider";
 import { ToastProvider } from "../contexts/ToastProvider";
@@ -18,6 +18,8 @@ import Gestao from "./Gestao";
 import Vendas from "./Vendas";
 import Relatorios from "./Relatorios";
 import Auditoria from "./Auditoria";
+import Compras from "./Compras";
+import Caixa from "./Caixa";
 
 const baseNavItems = [
   { to: "/app", label: "Painel", icon: LayoutDashboard, end: true },
@@ -33,6 +35,7 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [signingOut, setSigningOut] = useState(false);
   const [tenantLogo, setTenantLogo] = useState<{ path: string; url: string } | null>(null);
+  const [tenantPhoto, setTenantPhoto] = useState<{ path: string; url: string } | null>(null);
   const tenantLogoUrl = user.logoPath && tenantLogo?.path === user.logoPath ? tenantLogo.url : null;
   useEffect(() => {
     let active = true;
@@ -43,6 +46,15 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
     });
     return () => { active = false; };
   }, [user.logoPath]);
+  useEffect(() => {
+    let active = true;
+    const photoPath = user.pharmacyPhotoPath;
+    if (!photoPath) return () => { active = false; };
+    void supabase.storage.from("tenant-branding").createSignedUrl(photoPath, 3600).then(({ data }) => {
+      if (active && data?.signedUrl) setTenantPhoto({ path: photoPath, url: data.signedUrl });
+    });
+    return () => { active = false; };
+  }, [user.pharmacyPhotoPath]);
   const navItems = [
     ...baseNavItems,
     ...(user.role && ["owner", "admin", "manager", "pharmacist", "cashier"].includes(user.role)
@@ -50,6 +62,12 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
       : []),
     ...(user.role && ["owner", "admin", "manager"].includes(user.role)
       ? [{ to: "/app/relatorios", label: "Relatórios", icon: ChartNoAxesCombined, end: false }]
+      : []),
+    ...(user.role && ["owner", "admin", "manager"].includes(user.role)
+      ? [{ to: "/app/compras", label: "Compras", icon: ShoppingCart, end: false }]
+      : []),
+    ...(user.role && ["owner", "admin", "manager", "cashier"].includes(user.role)
+      ? [{ to: "/app/caixa", label: "Caixa", icon: CircleDollarSign, end: false }]
       : []),
     ...(user.role === "owner" || user.isPlatformAdmin
       ? [{ to: "/app/auditoria", label: "Auditoria", icon: ScrollText, end: false }]
@@ -82,7 +100,7 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="tenant-theme min-h-screen bg-slate-50 text-slate-900" style={{ "--tenant-primary": user.brandColor ?? "#087f5b", "--tenant-secondary": user.secondaryColor ?? "#12332b" } as CSSProperties}>
       <header className="border-b bg-white" style={{ borderBottomColor: user.secondaryColor ?? undefined }}>
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 md:flex-row md:items-center md:justify-between">
           <Link className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight" style={{ color: user.brandColor ?? undefined }} to="/">{tenantLogoUrl && <img alt="" className="size-9 rounded-lg object-contain" src={tenantLogoUrl} />}<span>{user.tenantName || "FARMABIS"}</span></Link>
@@ -97,7 +115,7 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">{location.pathname === "/app" && tenantPhoto?.path === user.pharmacyPhotoPath && <div className="mb-7 h-40 overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 sm:h-52"><img alt={`Fotografia de ${user.tenantName ?? "farmácia"}`} className="size-full object-cover" src={tenantPhoto.url} /></div>}{children}</main>
     </div>
   );
 }
@@ -118,6 +136,12 @@ function AppRoutes() {
       : <Navigate replace to="/app" />,
     "/app/relatorios": ["owner", "admin", "manager"].includes(user.role ?? "")
       ? <Relatorios />
+      : <Navigate replace to="/app" />,
+    "/app/compras": ["owner", "admin", "manager"].includes(user.role ?? "")
+      ? <Compras />
+      : <Navigate replace to="/app" />,
+    "/app/caixa": ["owner", "admin", "manager", "cashier"].includes(user.role ?? "")
+      ? <Caixa />
       : <Navigate replace to="/app" />,
     "/app/auditoria": (user.isPlatformAdmin || user.role === "owner")
       ? <Auditoria />

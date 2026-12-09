@@ -1,0 +1,44 @@
+name: Encrypted database and storage backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: farmabis-cloud-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client, age and AWS CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates
+          sudo install -d /usr/share/postgresql-common/pgdg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc > /dev/null
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y age awscli postgresql-client-17
+      - name: Create and upload encrypted backup
+        shell: pwsh
+        env:
+          FARMABIS_BACKUP_DATABASE_URL: ${{ secrets.FARMABIS_BACKUP_DATABASE_URL }}
+          FARMABIS_BACKUP_AGE_RECIPIENT: ${{ secrets.FARMABIS_BACKUP_AGE_RECIPIENT }}
+          FARMABIS_BACKUP_BUCKET: ${{ vars.FARMABIS_BACKUP_BUCKET }}
+          FARMABIS_BACKUP_PREFIX: ${{ vars.FARMABIS_BACKUP_PREFIX }}
+          FARMABIS_BACKUP_REGION: ${{ vars.FARMABIS_BACKUP_REGION }}
+          FARMABIS_STORAGE_S3_ENDPOINT: ${{ secrets.FARMABIS_STORAGE_S3_ENDPOINT }}
+          FARMABIS_STORAGE_ACCESS_KEY_ID: ${{ secrets.FARMABIS_STORAGE_ACCESS_KEY_ID }}
+          FARMABIS_STORAGE_SECRET_ACCESS_KEY: ${{ secrets.FARMABIS_STORAGE_SECRET_ACCESS_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: ./scripts/backup.ps1

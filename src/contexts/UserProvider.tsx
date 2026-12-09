@@ -4,6 +4,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "../lib/supabase";
 import { UserContext } from "./UserContext";
 import type { UserContextType, UserRole } from "./UserContext";
+import { cacheOfflineProfile, readOfflineProfile } from "../lib/offlineSales";
 
 const initialUser = {
   uid: null,
@@ -15,6 +16,7 @@ const initialUser = {
   brandColor: null,
   secondaryColor: null,
   logoPath: null,
+  pharmacyPhotoPath: null,
   lojaId: null,
   lojaNome: null,
   isPlatformAdmin: false,
@@ -68,6 +70,26 @@ export function UserProvider({ children }: { children: ReactNode }) {
     };
     setUser(base);
 
+    if (!navigator.onLine) {
+      const cached = await readOfflineProfile(currentUser.id).catch(() => null);
+      if (!cached) {
+        setUser({ ...base, loading: false, profileError: "Este dispositivo não tem um perfil Farmabis recente guardado para usar offline." });
+        return;
+      }
+      if (cached.isPlatformAdmin || cached.role === "owner" || cached.role === "admin") {
+        setUser({ ...base, loading: false, profileError: "Acesso offline está limitado a perfis operacionais sem privilégios administrativos." });
+        return;
+      }
+      setUser({ ...base, ...cached, loading: false, needsOnboarding: !cached.tenantId && !cached.isPlatformAdmin, mfaNeedsEnrollment: false, mfaNeedsChallenge: false, profileError: null });
+      return;
+    }
+
+    const { error: invitationError } = await supabase.rpc("accept_pending_membership");
+    if (invitationError) {
+      setUser({ ...base, loading: false, profileError: "Não foi possível ativar o acesso convidado. Confirme o e-mail e tente novamente." });
+      return;
+    }
+
     const [{ data: membership, error: membershipError }, { data: platformAdmin, error: platformError }] = await Promise.all([
       supabase.from("tenant_members").select("tenant_id, role, store_id, display_name")
         .eq("user_id", currentUser.id).eq("status", "active").maybeSingle(),
@@ -82,13 +104,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
     if (!membership) {
       const isPlatformAdmin = Boolean(platformAdmin);
       const mfaAccess = await getMfaAccess(isPlatformAdmin);
-      setUser({ ...base, isPlatformAdmin, ...mfaAccess, loading: false, needsOnboarding: !platformAdmin });
+      const next = { ...base, isPlatformAdmin, ...mfaAccess, loading: false, needsOnboarding: !platformAdmin };
+      setUser(next);
+      void cacheOfflineProfile({ ...next, savedAt: Date.now() }).catch(() => undefined);
       return;
     }
 
     const [{ data: tenant, error: tenantError }, { data: branding, error: brandingError }] = await Promise.all([
       supabase.from("tenants").select("display_name").eq("id", membership.tenant_id).maybeSingle(),
-      supabase.from("tenant_branding").select("primary_color,secondary_color,logo_path").eq("tenant_id", membership.tenant_id).maybeSingle(),
+      supabase.from("tenant_branding").select("primary_color,secondary_color,logo_path,pharmacy_photo_path").eq("tenant_id", membership.tenant_id).maybeSingle(),
     ]);
     const { data: store } = membership.store_id
       ? await supabase.from("stores").select("name").eq("id", membership.store_id).maybeSingle()
@@ -103,7 +127,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const isPlatformAdmin = Boolean(platformAdmin);
     const mfaAccess = await getMfaAccess(isPlatformAdmin || role === "owner" || role === "admin");
 
-    setUser({
+    const next = {
       ...base,
       displayName: membership.display_name || base.displayName,
       role,
@@ -112,12 +136,21 @@ export function UserProvider({ children }: { children: ReactNode }) {
       brandColor: branding?.primary_color ?? null,
       secondaryColor: branding?.secondary_color ?? null,
       logoPath: branding?.logo_path ?? null,
+      pharmacyPhotoPath: branding?.pharmacy_photo_path ?? null,
       lojaId: membership.store_id,
       lojaNome: store?.name ?? null,
       isPlatformAdmin,
       ...mfaAccess,
       loading: false,
-    });
+    };
+    setUser(next);
+    void cacheOfflineProfile({
+      uid: next.uid!, email: next.email, displayName: next.displayName, role: next.role,
+      tenantId: next.tenantId, tenantName: next.tenantName, brandColor: next.brandColor,
+      secondaryColor: next.secondaryColor, logoPath: next.logoPath, pharmacyPhotoPath: next.pharmacyPhotoPath,
+      lojaId: next.lojaId, lojaNome: next.lojaNome, isPlatformAdmin: next.isPlatformAdmin,
+      mfaRequired: next.mfaRequired, savedAt: Date.now(),
+    }).catch(() => undefined);
   }, []);
 
   const refreshProfile = useCallback(async () => loadProfile(authUser), [authUser, loadProfile]);

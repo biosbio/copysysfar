@@ -106,7 +106,7 @@ export default function Login() {
           <div className="mb-8 lg:mb-10">
             <span className="mb-5 inline-flex size-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 lg:hidden"><Pill aria-hidden="true" size={23} /></span>
             <p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">{activeMode === "login" ? "Bem-vindo de volta" : activeMode === "cadastro" ? "Crie seu acesso" : activeMode === "recuperar" ? "Recuperar acesso" : "Nova senha"}</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{activeMode === "login" ? "Entre na sua conta" : activeMode === "cadastro" ? "Cadastre sua conta" : activeMode === "recuperar" ? "Redefina sua senha" : "Escolha outra senha"}</h2>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">{activeMode === "login" ? "Entre na sua conta" : activeMode === "cadastro" ? "Cadastre sua conta" : activeMode === "recuperar" ? "Redefina sua senha" : "Escolha outra senha"}</h1>
             <p className="mt-2 text-sm leading-6 text-slate-600">{activeMode === "login" ? "Use seu e-mail e senha cadastrados." : activeMode === "cadastro" ? "Crie um acesso para começar a configurar sua operação." : activeMode === "recuperar" ? "Enviaremos um link seguro para o seu endereço de e-mail." : "Defina uma senha nova para sua conta."}</p>
           </div>
 
@@ -139,7 +139,7 @@ export default function Login() {
             }} type="button">{activeMode === "login" ? "Cadastre-se" : "Entrar"}</button>
           </p>
           {activeMode === "login" && <p className="mt-3 text-center"><button className="text-sm font-semibold text-emerald-800 hover:underline" onClick={() => setModo("recuperar")} type="button">Esqueceu a senha?</button></p>}
-          <p className="mt-8 text-center text-xs text-slate-400">Ao continuar, você concorda com os termos de uso e a política de privacidade.</p>
+          <p className="mt-8 text-center text-xs text-slate-500">Ao continuar, você concorda com os termos de uso e a política de privacidade.</p>
         </div>
       </section>
     </main>

@@ -18,7 +18,7 @@ Aplicação web SaaS para revenda a várias farmácias. O núcleo é partilhado;
 
 - PostgreSQL no desenvolvimento local; PostgreSQL gerido no Supabase quando o primeiro cliente justificar a operação cloud.
 - O proprietário tem PostgreSQL instalado e Docker disponível.
-- Não usar Firebase/Firestore como banco de negócio na nova arquitetura relacional. O SDK Firebase foi removido do app principal; Auth e onboarding agora usam Supabase. A base local ainda precisa ser iniciada e validada.
+- Não usar Firebase/Firestore como banco de negócio na nova arquitetura relacional. O SDK Firebase foi removido do app principal; Auth e onboarding agora usam Supabase. A base Supabase local foi iniciada e as migrations 00–22 passaram no lint em 2026-12-09; falta validar ambiente cloud.
 - Multi-tenant desde o primeiro schema; PostgreSQL RLS em todas as tabelas de tenant.
 - Cópias automáticas cifradas e recuperação testada. A retenção pedida é de três versões; recomenda-se combinar versões recentes com cópias semanais/mensais antes de produção.
 

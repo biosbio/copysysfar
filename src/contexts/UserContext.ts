@@ -12,6 +12,7 @@ export interface UserContextType {
   brandColor: string | null;
   secondaryColor: string | null;
   logoPath: string | null;
+  pharmacyPhotoPath: string | null;
   lojaId: string | null;
   lojaNome: string | null;
   isPlatformAdmin: boolean;

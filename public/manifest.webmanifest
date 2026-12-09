@@ -1,0 +1,13 @@
+{
+  "name": "Farmabis · Gestão para farmácias",
+  "short_name": "Farmabis",
+  "description": "Gestão de vendas e stock para farmácias, com operação preparada para períodos sem ligação.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#087f5b",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -18,6 +18,10 @@ npm run dev
 
 `npm run db:reset` recria a base local com as migrations; `npm run db:lint` verifica o schema local. Não use `db:reset` contra produção.
 
+## Staging cloud
+
+O projeto `Saasfarmabis` está na região Paris (`eu-west-3`). As variáveis cloud ficam em `.env.sasfarma.local`, ignorado pelo Git. Para abrir o frontend contra o staging, execute `npm run dev -- --mode sasfarma`; `npm run dev` sem modo continua usando o Supabase local em Docker. O URL de convite está limitado a localhost enquanto a URL pública do app e o SMTP não forem configurados. Estado e próximos passos em [replica/cloud-staging.md](replica/cloud-staging.md).
+
 ## Verificações
 
 ```bash
@@ -27,23 +31,31 @@ npm run lint
 
 ## Estado atual do código
 
-- Página pública com apresentação dos recursos e acesso ao sistema.
-- Login e registo com Supabase Auth e onboarding para criar tenant/owner.
-- Painel ainda sem indicadores persistidos; gestão de lojas, catálogo de produtos, fotos privadas, códigos de barras, preços XOF e stock inicial já usam PostgreSQL/Supabase.
-- Admin Geral para criar farmácias clientes, gerir lojas e vincular contas existentes a papéis/lojas.
-- PDV demonstrativo em XOF (franco CFA da CEDEAO) com confirmação manual de pagamento fora do sistema.
+- Página pública, login, registo, recuperação de palavra-passe e onboarding de tenant/owner usam Supabase Auth.
+- Gestão de lojas, membros existentes, catálogo, imagens privadas, stock, lotes/validade e ajustes auditados usam Supabase.
+- PDV online grava vendas e pagamentos confirmados manualmente numa RPC transacional idempotente; histórico por loja e relatórios básicos também estão disponíveis.
+- Admin Geral/owner gere tenants, lojas, acessos, convites por email (Edge Function), marca, suspensão/revogação e exportação JSON auditada.
+- O painel mostra os indicadores reais da loja. Há fluxos de compras/fornecedores, caixa com reconciliação, estorno auditado e relatórios com CSV/impressão.
+- O PDV mantém catálogo e vendas pendentes neste terminal com IndexedDB, service worker, snapshots de preço e sincronização idempotente; conflitos ficam em revisão.
+- A stack Supabase local está ativa, as migrations 00–22 estão aplicadas e `npm run db:lint` não encontrou erros em 2026-12-09. O staging `Saasfarmabis` (`eu-west-3`, Paris) está configurado no modo Vite `sasfarma`; as 23 migrations foram aplicadas e `invite-member` foi publicada. SMTP externo e URL pública do app ainda estão pendentes.
 - A pasta `farmabis/` foi preservada como referência; o build ativo usa a raiz deste repositório.
 
 ## Pagamentos
 
-Os pagamentos são feitos fora do Farmabis. O PDV apresenta dinheiro, cartão, Orange Money e Mobile Money. O vendedor confirma manualmente o recebimento; não há integração com gateway nem validação automática. A gravação de vendas reais ainda não está habilitada.
+Os pagamentos são feitos fora do Farmabis. O PDV apresenta dinheiro, cartão, Orange Money e Mobile Money. O vendedor confirma manualmente o recebimento; não há integração com gateway nem validação automática. Vendas online são persistidas com os itens, o método de pagamento e a baixa de stock na mesma operação.
 
 ## Migração do backend
 
 O frontend raiz usa Supabase Auth e PostgreSQL/RLS. O SDK, as configurações e a chave Admin locais do Firebase foram removidos do app principal. A pasta `farmabis/` foi preservada como referência histórica e ainda pode conter ficheiros Firebase; não faz parte do build raiz.
 
-As migrations em `supabase/migrations/` definem o modelo relacional, as políticas RLS e o catálogo/Storage de imagens. As vendas ainda não têm uma RPC transacional e o POS offline não está implementado.
+As migrations em `supabase/migrations/` definem o modelo relacional, políticas RLS, Storage e RPCs de operação. O staging cloud está configurado; SMTP, projeto/segredos de produção, backup externo e ensaio de restauro precisam ser concluídos antes de produção. A matriz e a lista atualizada de pendências estão em [replica/parity.md](replica/parity.md).
+
+### QA local
+
+Com o Supabase em Docker iniciado (`npm run db:start`), execute `npm run test:e2e`. A suíte compila o frontend, abre o preview, cria tenants/contas/imagens sintéticos isolados, executa fluxos de responsividade, segurança, caixa e PDV offline e remove os fixtures no teardown. Use apenas dados de teste; o ambiente local exclui Edge Runtime e Mailpit, então não verifica envio de convites por email.
+
+Para testar convites localmente, execute `npm run test:invite:local`. O comando prepara Mailpit e Edge Runtime se necessário, cria um owner sintético, verifica TOTP AAL2, envia e captura o email, aceita o link e valida a membership/auditoria. Os fixtures são removidos ao final. A função também foi publicada no staging, mas SMTP externo, redirects permitidos e destinatário real ainda precisam ser configurados; veja [SUPABASE_MIGRATION_GUIDE.md](SUPABASE_MIGRATION_GUIDE.md).
 
 ## Próximo passo técnico
 
-Implementar persistência transacional do PDV, movimentos de stock e lotes/validade; configurar MFA, convites, backups/restauro e um projeto Supabase cloud antes de produção. O Supabase local já foi validado com três tenants fictícios. Ver [replica/parity.md](replica/parity.md) e [replica/architecture.md](replica/architecture.md).
+Pendências: validação abrangente de segurança e responsividade, idiomas opcionais, SMTP/armazenamento de backup, ensaio de restauração, projeto de produção e confirmação de requisitos fiscais. Ver [replica/parity.md](replica/parity.md), [replica/backend.md](replica/backend.md) e [replica/architecture.md](replica/architecture.md).

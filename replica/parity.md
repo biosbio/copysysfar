@@ -1,62 +1,59 @@
-﻿## Parity: 62.5 / 100
+# Paridade funcional e trabalho restante
 
-Data: 2026-12-09. Relatório calculado da matriz `replica/features.csv`; não há comparação visual porque faltam capturas de referência pareadas. A pontuação mede funcionalidades e não prontidão para produção.
+Revisão: 2026-12-09. O código foi revisto contra migrations, telas e scripts. Esta matriz separa implementação local de implantação e validação em ambientes reais.
 
-features 62.5  (27 counted, must-haves 8 of 18 done)
+## Resultado
 
-Not shippable yet: 10 must-have features are not done.
+- **Requisitos obrigatórios completos em código/local: 12 de 18.** Os seis restantes estão parcialmente implementados ou aguardam configuração/validação externa.
+- **Requisitos opcionais completos: 7 de 9.** Auditoria abrangente está parcial e idiomas inglês/francês ainda não foram adicionados. O gateway de pagamento segue fora do escopo.
+- **Backend:** Supabase local em Docker ativo e lint sem erros. Staging `Saasfarmabis` criado em Paris (`eu-west-3`), ref `kvpahdmcpwzzigkuisgt`; as 23 migrations foram aplicadas e `invite-member` foi publicada.
+- **Frontend:** `npm run build` aprovado; `npm run lint` terminou com código 0 e sem avisos.
+- **QA local:** `npm run test:e2e` aprovado (9/9) em Chromium; RLS do cenário de gerente, login/acessibilidade, 9 rotas autenticadas responsivas, POS offline e caixa cobertos.
+- SMTP local/Mailpit foi validado. No cloud, os secrets de convite ainda apontam para localhost; não há SMTP externo, URL pública/redirects finais, teste com destinatário real, teste em terminais físicos ou destino externo de backup configurados.
+- Procedimento e estado do staging: [cloud-staging.md](cloud-staging.md).
 
-## By area, weakest first
-- admin                          0.0  (1 features)
-- purchasing                     0.0  (1 features)
-- operations                     0.0  (1 features)
-- white_label                   50.0  (1 features)
-- security                      50.0  (2 features)
-- platform_admin                50.0  (1 features)
-- teams                         50.0  (1 features)
-- reports                       50.0  (2 features)
-- ux                            50.0  (1 features)
-- infrastructure                50.0  (1 features)
-- localization                  60.0  (2 features)
-- identity                      62.5  (3 features)
-- pos                           66.7  (3 features)
-- marketing                    100.0  (1 features)
-- onboarding                   100.0  (1 features)
-- stores                       100.0  (1 features)
-- inventory                    100.0  (4 features)
+## Seis requisitos obrigatórios ainda não fechados
 
-## Missing, in build order
-- [must] operations: Backup cifrado e restauração, no  (Três últimas versões solicitadas; considerar cópia semanal/mensal)
-- [must] pos: Operação offline do PDV, no  (Prioridade por conectividade instável; fila idempotente e reconciliação)
-- [must] identity: Autenticação por email e MFA administrativo, partial  (Login e recuperação de senha via Supabase Auth; MFA administrativo ainda pendente)
-- [must] identity: Convidar utilizadores e atribuir papéis, partial  (Contas existentes podem ser vinculadas; convites por email ainda pendentes)
-- [must] infrastructure: PostgreSQL local e Supabase cloud, partial  (Stack Supabase local pronta; projeto cloud de produção não configurado)
-- [must] platform_admin: Administração global de farmácias clientes, partial  (Admin Geral cria tenants e gere lojas; convite e criação de contas ainda pendentes)
-- [must] security: Isolamento de utilizadores e dados por tenant, partial  (RLS local e limites por loja implementados; falta revisão abrangente entre tenants e produção)
-- [must] teams: Vincular membros e administradores a lojas, partial  (Gestão associa contas existentes por papel e loja; criação de conta e convite ainda pendentes)
-- [must] ux: Interface responsiva, partial  (Página pública e alguns formulários adaptam-se)
-- [must] white_label: Identidade visual por tenant, partial  (Nome e cores são carregados; aplicação completa de branding e upload de logo pendentes)
-- [should] admin: Exportação de dados do tenant, no  (Importante para portabilidade e suporte)
-- [should] localization: Idiomas português inglês francês, no  (Português principal; Inglês e Francês opcionais)
-- [should] purchasing: Fornecedores e compras, no  (Encomenda receção e preço por lote)
-- [should] reports: Relatórios de venda e stock, no  (Resumo agregado e exportação ficam pendentes)
-- [should] security: Auditoria de alterações, partial  (Ajustes de estoque e vendas registram ator, operação e dados essenciais; falta cobertura das demais ações administrativas)
+1. **Isolamento multi-tenant — papéis principais validados localmente; cobertura de recursos ainda parcial.** Testes E2E percorrem owner, admin de filial, manager, pharmacist, cashier e viewer: isolamento entre tenants, estoque de filial, escrita forjada, dashboard, checkout legado/seguro e Storage. Owner/admin foram verificados sem AAL2 e com claim AAL2 assinado localmente; admin não lê nem altera membro de outra filial. Falta cobrir todos os recursos/RPCs, relatórios e exportações e validar MFA real em staging.
+2. **Convites — fluxo local aprovado; implantação cloud feita, envio real pendente.** Owner autenticado com TOTP AAL2 enviou convite via Edge Function local; SMTP entregou ao Mailpit; link confirmou o destinatário e ativou o papel; auditoria registrada. `invite-member` está publicada no staging e valida explicitamente o JWT. Falta configurar SMTP de Auth, URL pública e allowlist de redirects; depois repetir com destinatário real.
+3. **Responsividade — validada em Chromium, pendente em hardware.** axe e overflow foram verificados na landing em 360/390/768/1280 px e em 9 rotas autenticadas em 375/768 px. Falta teclado/leitor de ecrã, zoom e conferência em telefones/tablets reais.
+4. **PDV offline — fluxo principal aprovado localmente; conflito parcial.** E2E provou catálogo cacheado, venda enfileirada, persistência após reload offline e uma única sincronização ao reconectar. IndexedDB mantém estado por tenant/loja e sinaliza divergências para revisão. Falta decisão gerencial para resolver/cancelar divergências sem perder reconciliação de caixa/stock, além de rede intermitente prolongada e recuperação/atualização em dispositivos reais.
+5. **Supabase cloud — parcial.** Staging foi criado e migrado em Paris; o modo Vite `sasfarma` aponta para ele e a função de convites está implantada. Produção separada, URL pública, redirects de Auth, SMTP e validação de políticas com usuários cloud ainda faltam.
+6. **Backups/restauro — parcial.** Há workflow diário e scripts para dump PostgreSQL + Storage, criptografia `age`, upload S3 e retenção. A rotina não foi executada porque faltam destino S3/segredos; restaurar em base isolada e conferir os dados continua pendente.
+## Preparação adicional antes de produção
 
-## Yours, not in the original (not scored)
-- Cobrança automática ou gateway
+- Lint local não substitui testes de autorização, revisão MFA/email em staging, análise de uploads, alertas e ensaio do plano de incidentes.
+- Falta confirmar recibos/fiscalidade, privacidade, retenção e contratos com uma farmácia piloto na Guiné-Bissau.
 
-## Diferenças de comportamento conhecidas
+## Opcionais pendentes
 
-- O PDV opera online; fila offline e reconciliação continuam pendentes.
-- A confirmação manual registra a confirmação do vendedor; a aplicação não verifica a transação externa.
-- O histórico mostra vendas e itens por loja; relatórios agregados e exportação ainda não existem.
-- Recuperação de senha depende da entrega e uso do email de recuperação configurado no Supabase.
-- MFA administrativo, convites por email, ambiente cloud e backups externos ainda não estão configurados.
+- **Auditoria completa — parcial:** vendas, estornos, ajustes, membros, marca, compras, caixa e exportações gravam eventos; falta conferir cobertura total e consultar trilhas em cenários de erro.
+- **Idiomas adicionais — pendente:** a interface permanece em português; inglês e francês continuam opcionais.
+- **Relatórios PDF:** há impressão do navegador, que permite guardar em PDF; não há geração XLSX nem PDF com layout próprio.
+- **Cobrança/gateway:** explicitamente fora do escopo atual; pagamentos continuam confirmados manualmente no PDV.
 
-## Próximas cinco prioridades
+## Implementado localmente
 
-1. Operação offline do PDV e sincronização idempotente.
-2. Backups cifrados e restauração testada.
-3. MFA administrativo e convites de equipe.
-4. Relatórios agregados de vendas e estoque.
-5. Configuração e revisão de segurança do ambiente Supabase cloud.
+- Onboarding transacional do tenant, owner e loja principal; MFA TOTP exigido no app para owner/admin.
+- Gestão de lojas, membros existentes, convites, papéis, escopo por loja e suspensão/revogação auditadas.
+- Branding por tenant com nome, cores, rodapé, logo e foto; contraste da cor primária validado.
+- Catálogo, imagens privadas, XOF, stock, lotes/validade, FEFO, ajustes auditados e código de barras.
+- PDV online/offline, métodos externos, sessão obrigatória para dinheiro, histórico e estorno com motivo.
+- Compras e fornecedores com recebimento atômico de pedido, lote, custo e stock.
+- Dashboard por loja, relatórios com margem rastreável, alertas, CSV/impressão, exportação JSON auditada.
+- Workflow de backup automatizado preparado; requer credenciais e destino para ativação.
+
+## Próximas ações para concluir os itens parciais
+
+1. Configurar SMTP de Auth e redirects no staging; trocar `APP_URL`/`APP_ALLOWED_ORIGINS` de localhost pela origem pública do app e validar convite com um usuário real. Migrations e Edge Function já estão implantadas.
+2. Executar matriz de autorização com contas de cada papel e tenants/lojas distintos; cobrir tabelas, RPCs, Storage e exports.
+3. Configurar o bucket e as credenciais S3 e destinatário público `age`; rodar cópia, restaurar em banco isolado e medir RPO/RTO.
+4. Verificar POS offline e responsividade em dispositivos reais e registar os resultados.
+5. Confirmar requisitos fiscais, privacidade e fluxo operacional com a farmácia piloto.
+
+## Evidência automatizada local
+
+- Execução `npm run test:e2e` em 2026-12-09: 9/9 aprovados; relatório detalhado em [test-plan.md](test-plan.md), problemas corrigidos nesta rodada em [bugs.md](bugs.md).
+- A matriz automatizada é uma primeira verificação do papel de gerente e não substitui revisão para todos os papéis nem configuração/staging cloud.
+
+O checkout direto da RPC legada foi revogado; `complete_sale_checked` agora aplica snapshots e exige sessão para dinheiro. Administradores de filial ficam limitados à sua loja ao gerir membros. Exportação de tenants filtra pelo identificador correto. Migrações locais e comandos de verificação preservaram os dados locais existentes.

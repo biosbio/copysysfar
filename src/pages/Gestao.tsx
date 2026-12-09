@@ -92,9 +92,11 @@ export default function Gestao() {
   const [storeTaxId, setStoreTaxId] = useState("");
   const [creatingStore, setCreatingStore] = useState(false);
   const [memberEmail, setMemberEmail] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
   const [memberStoreId, setMemberStoreId] = useState("");
   const [memberRole, setMemberRole] = useState<Exclude<UserRole, "owner">>("admin");
   const [linkingMember, setLinkingMember] = useState(false);
+  const [invitingMember, setInvitingMember] = useState(false);
 
   const canManageTenant = user.isPlatformAdmin || user.role === "owner" || user.role === "admin";
   const availableTenants = useMemo(() => user.isPlatformAdmin
@@ -212,6 +214,38 @@ export default function Gestao() {
     reloadTenantData();
   };
 
+  const inviteMember = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedTenantId || !memberStoreId) return;
+    setInvitingMember(true);
+    const { data, error } = await supabase.functions.invoke("invite-member", {
+      body: { tenant_id: selectedTenantId, store_id: memberStoreId, email: inviteEmail.trim(), role: memberRole },
+    });
+    setInvitingMember(false);
+    if (error || !data?.invited) {
+      toast("Convite não enviado", { description: data?.error ?? error?.message ?? "Confirme a configuração do serviço de convites.", variant: "error" });
+      return;
+    }
+    setInviteEmail("");
+    toast("Convite enviado", { description: "A pessoa receberá um link para confirmar o email e ativar o acesso.", variant: "success" });
+    reloadTenantData();
+  };
+
+  const changeMemberStatus = async (member: Member) => {
+    const nextStatus = member.status === "suspended" ? "active" : "suspended";
+    const reason = window.prompt(member.status === "invited" ? "Motivo para revogar este convite:" : nextStatus === "suspended" ? "Motivo para suspender este acesso:" : "Motivo para reativar este acesso:");
+    if (!reason?.trim()) return;
+    const { error } = await supabase.rpc("set_tenant_member_status", {
+      target_tenant: selectedTenantId, target_user: member.user_id, new_status: nextStatus, change_reason: reason.trim(),
+    });
+    if (error) {
+      toast("Acesso não alterado", { description: error.message.includes("owner") ? "A conta proprietária não pode ser suspensa por aqui." : "Verifique a permissão e tente novamente.", variant: "error" });
+      return;
+    }
+    toast(nextStatus === "suspended" ? "Acesso suspenso" : "Acesso reativado", { description: member.email, variant: "success" });
+    reloadTenantData();
+  };
+
   const canCreateStore = user.isPlatformAdmin || user.role === "owner";
   const canLinkMembers = user.isPlatformAdmin || user.role === "owner" || user.role === "admin";
 
@@ -272,7 +306,7 @@ export default function Gestao() {
           {canLinkMembers && stores.length > 0 && (
             <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7">
               <div className="flex items-center gap-3"><Users className="text-emerald-800" size={22} /><h2 className="text-lg font-bold">Acessos e responsáveis por loja</h2></div>
-              <p className="mt-2 text-sm text-slate-600">Vincule uma conta já cadastrada. O papel de administrador fica limitado à loja selecionada.</p>
+              <p className="mt-2 text-sm text-slate-600">Vincule uma conta existente ou envie um convite. O papel e a loja são definidos pela gestão.</p>
               <form className="mt-5 grid gap-4 md:grid-cols-3" onSubmit={(event) => void linkMember(event)}>
                 <input className={fieldClass} onChange={(event) => setMemberEmail(event.target.value)} placeholder="Email da conta existente" required type="email" value={memberEmail} />
                 <select className={fieldClass} onChange={(event) => setMemberStoreId(event.target.value)} required value={memberStoreId}>
@@ -284,13 +318,20 @@ export default function Gestao() {
                 </select>
                 <button className={buttonClass} disabled={linkingMember} type="submit"><Shield size={16} />{linkingMember ? "Vinculando…" : "Vincular acesso"}</button>
               </form>
-              <p className="mt-3 text-xs text-slate-500">Para criar uma conta nova, cadastre primeiro o email no Supabase Auth. O envio de convites ainda não está configurado.</p>
+              <form className="mt-4 grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-3" onSubmit={(event) => void inviteMember(event)}>
+                <label className="text-xs font-semibold text-slate-600 md:col-span-3">Convidar um novo endereço de email
+                  <input className={`${fieldClass} mt-2`} onChange={(event) => setInviteEmail(event.target.value)} placeholder="novo@farmacia.com" required type="email" value={inviteEmail} />
+                </label>
+                <button className={buttonClass} disabled={invitingMember || !memberStoreId} type="submit"><Users size={16} />{invitingMember ? "Enviando convite…" : "Enviar convite"}</button>
+                <p className="self-center text-xs leading-5 text-slate-500 md:col-span-2">O link é enviado pelo Supabase Auth. Configure o email SMTP e publique a função `invite-member` antes de usar fora do ambiente local.</p>
+              </form>
               {isLoading ? null : <div className="mt-6 divide-y divide-slate-100 border-t border-slate-100">
                 {members.map((member) => (
-                  <div className="grid gap-1 py-4 sm:grid-cols-[1fr_auto_auto] sm:items-center" key={member.user_id}>
+                  <div className="grid gap-2 py-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-center" key={member.user_id}>
                     <div><p className="text-sm font-semibold text-slate-900">{member.display_name || member.email}</p><p className="text-xs text-slate-500">{member.email}</p></div>
                     <span className="text-sm capitalize text-slate-700">{member.role === "admin" ? "Administrador" : member.role}</span>
                     <span className="text-sm text-slate-600">{member.store_id ? storesById.get(member.store_id) ?? "Loja não encontrada" : "Todas as lojas"}</span>
+                    <div className="flex items-center gap-2"><span className={`rounded-full px-2 py-1 text-xs font-semibold ${member.status === "active" ? "bg-emerald-50 text-emerald-800" : member.status === "invited" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{member.status === "active" ? "Ativo" : member.status === "invited" ? "Convite pendente" : "Suspenso"}</span><button className="text-xs font-semibold text-emerald-800 underline" onClick={() => void changeMemberStatus(member)} type="button">{member.status === "suspended" ? "Reativar" : member.status === "invited" ? "Revogar convite" : "Suspender"}</button></div>
                   </div>
                 ))}
               </div>}

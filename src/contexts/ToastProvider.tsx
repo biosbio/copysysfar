@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div aria-label="Notificações" aria-live="polite" className="fixed right-4 top-4 z-[100] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3">
+      <div aria-label="Notificações" aria-live="polite" className="fixed right-4 top-4 z-[100] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3" role="region">
         {items.map((item) => {
           const Icon = item.variant === "success" ? CheckCircle2 : item.variant === "error" ? CircleAlert : Info;
           const color = item.variant === "success" ? "text-emerald-700" : item.variant === "error" ? "text-red-700" : "text-sky-700";

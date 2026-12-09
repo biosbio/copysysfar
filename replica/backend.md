@@ -1,43 +1,50 @@
-# Backend status
+# Estado do backend
 
-## Lojas e isolamento
+## Ambiente local
 
-- `public.stores` tem RLS ativa. Membros ativos podem ler as lojas do seu tenant.
-- A política `stores_write` permite escrita apenas a `owner`, `admin` e `manager` do tenant, tanto na condição `USING` como em `WITH CHECK`.
-- O formulário envia o `tenant_id` carregado no perfil autenticado; o PostgreSQL continua a validar tenant e papel. A chave usada no browser é pública.
-- Validação local: `supabase db lint` sem erros; insert simulado como `owner` permitido e revertido na transação; insert simulado como `cashier` negado por RLS.
-- `bootstrap_tenant` cria uma loja principal e vincula o proprietário na mesma transação. A migration `20261209000001_default_store.sql` preenche lojas/membros já existentes sem associação.
-- O perfil carrega o nome da loja associada, enquanto as operações continuam usando o `store_id`.
-- `platform_admins` separa o operador global das funções de tenant; `moi7-@hotmail.com` é promovido pela migration se a conta Auth já existir quando ela for aplicada.
-- O Admin Geral pode criar tenants para responsáveis com conta já cadastrada, gerir lojas de qualquer tenant e vincular membros existentes a uma loja. Administradores de filial ficam limitados à própria loja nas políticas de operações e edição.
-- Convites e criação de contas Auth ainda dependem de cadastro prévio; envio de convites por email ainda não está implementado.
-- Produtos persistem nome, SKU/barcode, preço XOF, imagem privada e stock inicial por loja através de `create_product_with_stock`.
-- `inventory_balances` mantém o saldo atual por produto/loja; `adjust_inventory_stock` exige papel de gestão e motivo, impede saldo negativo e grava movimento e auditoria na mesma transação.
-- O PDV consulta o catálogo e o saldo da loja; `complete_sale` grava itens e pagamento manual, troco em dinheiro, movimento de stock e auditoria atomicamente. `terminal_id` + `operation_id` tornam a repetição idempotente.
-- Formas suportadas na venda: dinheiro, cartão, Orange Money e Mobile Money. O aplicativo registra a confirmação do vendedor, não processa nem verifica a transação externa.
-- Receções de lote validam código, validade, quantidade e custo; `inventory_lot_balances` acompanha o saldo por lote/loja. O PDV consome primeiro o lote válido com vencimento mais próximo e não vende lotes vencidos.
-- Baixas de lote mantêm o saldo por lote e o saldo agregado sincronizados; ajustes gerais não podem reduzir o total abaixo das unidades ainda atribuídas a lotes.
-- O histórico de vendas consulta apenas a loja da sessão, com itens, lote rastreável e confirmação/pagamento. A tela não substitui relatórios agregados.
-- A tela de login permite pedir recuperação por email e atualizar senha através da sessão de recuperação do Supabase Auth.
-- `product-images` aceita imagens privadas JPG/PNG/WebP até 2 MB; a pasta do objeto identifica o tenant e as políticas controlam leitura e gravação.
-- Verificação local das contas demo: seis logins, doze produtos visíveis apenas no tenant autenticado e URLs assinadas para todas as imagens.
+- Supabase local em Docker ativo e acessível em 2026-12-09.
+- Migrations `20261209000000` a `20261209000022` aplicadas localmente.
+- `npm run db:lint`: sem erros nos schemas `extensions` e `public`.
+- O projeto cloud de staging `Saasfarmabis` (`kvpahdmcpwzzigkuisgt`, Paris) está vinculado; isso não certifica configuração de produção.
+- QA local: `npm run test:e2e` percorre owner, admin de filial, manager, pharmacist, cashier e viewer; `npm run test:invite:local` verifica convite com TOTP real e Mailpit. Resultados em [test-plan.md](test-plan.md).
 
-## Checklist de segurança
+## Funcionalidades implementadas
 
-- [x] RLS ativa na tabela `stores`.
-- [x] Política de escrita restringe os papéis e mantém o tenant validado no banco.
-- [x] Formulário e lista consultam dados através do cliente Supabase com RLS.
-- [x] Papel global separado e delegação de administrador limitada à loja vinculada.
-- [x] Teste de isolamento de leitura do catálogo entre três tenants de demonstração.
-- [x] Cadastro transacional de produto e stock inicial; preço, SKU/barcode e imagem persistidos.
-- [ ] Revisão/testes de autorização de todas as tabelas e operações de escrita entre tenants.
-- [x] Ajuste de stock com motivo, proteção contra saldo negativo e auditoria.
-- [x] Venda, pagamento manual e baixa de stock persistidos em RPC transacional idempotente.
-- [x] Lotes por loja, validade, alerta visual e baixa por FEFO.
-- [x] Histórico de vendas com filtros de período e detalhe por loja.
-- [x] Recuperação de palavra-passe pelo Supabase Auth.
-- [ ] Operação offline do PDV e reconciliação de stock após sincronização.
-- [ ] Limites de frequência para autenticação e recuperação de acesso.
-- [ ] Revisão de backups, restauro, cabeçalhos de segurança e política de privacidade antes de produção.
+- `bootstrap_tenant` cria tenant, owner e loja principal atomicamente. Lojas têm RLS e escrita limitada por papel.
+- A Gestão/Admin Geral cria tenants e lojas, edita branding e associa/convoca contas com papel e loja. Administradores de filial são limitados à loja vinculada.
+- Branding permite nome, cores, rodapé, logótipo e foto privada; contraste primário é validado e a foto aparece no painel.
+- Produtos persistem nome, SKU/barcode, preço XOF, imagem privada e stock inicial por `create_product_with_stock`.
+- `adjust_inventory_stock` exige papel de gestão e motivo, impede saldo negativo e regista movimento/auditoria na mesma transação.
+- Receção e ajuste de lotes mantêm saldos por lote e saldos agregados sincronizados. O PDV consome FEFO e rejeita lotes vencidos.
+- `complete_sale_checked` valida snapshots de preço/nome e chama atomicamente o checkout idempotente; acesso direto à função legada foi revogado. O terminal mantém catálogo e vendas pendentes no IndexedDB, sincroniza quando a ligação retorna e sinaliza divergências para revisão. Pagamento em dinheiro exige uma sessão aberta; vendas sincronizadas contam na sessão aberta no momento de confirmação no servidor.
+- Histórico de vendas paginado por loja, com filtros de data, itens, lotes e pagamento.
+- `get_store_report` fornece totais, média, margem rastreável, pagamentos, produtos mais vendidos, stock baixo e lotes a vencer/vencidos; UI exporta CSV e imprime/PDF.
+- Exportação paginada de dados do tenant em JSON está disponível para owner/Admin Geral e regista contagens na auditoria.
+- Fornecedores e receção de compras gravam pedido, itens, lote, custo, stock e auditoria atomicamente. Caixa grava abertura/fecho, contagem e diferença esperada auditada. Estorno restaura stock e preserva a venda original.
+- Recuperação de palavra-passe e fluxo TOTP MFA estão implementados. MFA é exigido no app para owner/admin e Admin Geral; testar com configuração Auth de staging antes de produção.
+- O convite foi testado localmente de ponta a ponta com TOTP AAL2, Mailpit, confirmação do link, ativação da associação e auditoria. A função valida explicitamente o JWT ao consultar user/claims. `invite-member` está publicada no staging e `APP_URL`/CORS estão temporariamente limitados a localhost; SMTP externo, redirects permitidos e teste com destinatário real continuam pendentes.
+- Buckets privados de imagens de produto e branding têm políticas por tenant e limite configurado.
 
-O resultado de RLS aqui cobre apenas cadastro/leitura de lojas no Supabase local; não representa uma revisão de produção do sistema inteiro.
+## Pendências funcionais e operacionais
+
+- Configurar SMTP de Auth e redirects permitidos no staging, substituir os secrets de localhost pela URL real do app e enviar um teste externo com destinatário escolhido.
+- Validar sincronização offline em terminais reais, rede intermitente e recuperação de dados de navegador.
+- Revisar RLS/autorização negativamente para cada papel, loja, RPC, Storage, relatório e exportação; lint não equivale a auditoria.
+- Configurar projeto de produção, destino S3 e políticas de backup; executar backup e ensaio de restauração em ambiente isolado.
+- Validar responsividade por rota/dispositivo e fluxo acessível por teclado.
+- Confirmar requisitos fiscais, privacidade e operação com piloto local.
+
+## Segurança e operação antes de produção
+
+- [x] RLS presente em todas as 20 tabelas públicas operacionais consultadas e lint local sem erros.
+- [x] Funções SECURITY DEFINER consultadas usam `search_path` vazio.
+- [ ] Completar matriz de leitura/escrita de todas as tabelas, RPCs, Storage, relatórios e exportações entre tenants e papéis. Cobertura transversal dos seis papéis e de escopo por loja foi aprovada em E2E local.
+- [x] Automatizar testes negativos de autorização dos seis papéis de tenant e administrador de filial, incluindo tentativa de gerir membro em outra loja no mesmo tenant.
+- [ ] Revisar MFA/recuperação, rate limits, sessão, redirect URLs e configuração de email em staging.
+- [ ] Confirmar e documentar bootstrap do Admin Geral sem dependência de email fixo antes da produção.
+- [ ] Configurar ambiente de produção, domínio/HTTPS, cabeçalhos, CORS, logs e alertas.
+- [ ] Configurar backups cifrados externos, retenção, RPO/RTO e restauração ensaiada.
+- [ ] Rever upload real, remoção de metadados, retenção/eliminações e fluxo de incidentes.
+- [ ] Validar fiscalidade, recibos, privacidade e contratos localmente antes do piloto.
+
+O estado marcado como implementado descreve código e verificações locais já feitas; não equivale a auditoria independente nem a aprovação para dados reais. Ver [SECURITY.md](../SECURITY.md) e [SUPABASE_MIGRATION_GUIDE.md](../SUPABASE_MIGRATION_GUIDE.md).
