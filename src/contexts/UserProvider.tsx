@@ -15,7 +15,7 @@ const initialUser = {
   brandColor: null,
   logoPath: null,
   lojaId: null,
-  loading: false,
+  loading: supabaseConfigured,
   needsOnboarding: false,
   profileError: null,
 } satisfies Omit<UserContextType, "refreshProfile">;
@@ -33,7 +33,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (currentUser: User | null) => {
     setAuthUser(currentUser);
     if (!currentUser) {
-      setUser(initialUser);
+      setUser({ ...initialUser, loading: false });
       return;
     }
 

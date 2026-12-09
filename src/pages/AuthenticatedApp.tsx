@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Box, LayoutDashboard, LogOut, Package, Store, UserRound } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { UserProvider } from "../contexts/UserProvider";
@@ -22,7 +23,7 @@ const navItems = [
   { to: "/app/perfil", label: "Perfil", icon: UserRound },
 ];
 
-function ProtectedLayout() {
+function ProtectedLayout({ children }: { children: ReactNode }) {
   const user = useUser();
   const location = useLocation();
   const { toast } = useToast();
@@ -61,26 +62,24 @@ function ProtectedLayout() {
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8"><Outlet /></main>
+      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">{children}</main>
     </div>
   );
 }
 
 function AppRoutes() {
-  return (
-    <Routes>
-      <Route element={<ProtectedLayout />} path="/app">
-        <Route element={<Dashboard />} index />
-        <Route element={<Onboarding />} path="onboarding" />
-        <Route element={<Loja />} path="loja" />
-        <Route element={<CadastroProduto />} path="produtos" />
-        <Route element={<CadastroLoja />} path="lojas/nova" />
-        <Route element={<PDV />} path="pdv" />
-        <Route element={<Perfil />} path="perfil" />
-      </Route>
-      <Route element={<Navigate replace to="/app" />} path="*" />
-    </Routes>
-  );
+  const { pathname } = useLocation();
+  const route = pathname.replace(/\/+$/, "") || "/app";
+  const pages: Record<string, ReactNode> = {
+    "/app": <Dashboard />,
+    "/app/onboarding": <Onboarding />,
+    "/app/loja": <Loja />,
+    "/app/produtos": <CadastroProduto />,
+    "/app/lojas/nova": <CadastroLoja />,
+    "/app/pdv": <PDV />,
+    "/app/perfil": <Perfil />,
+  };
+  return <ProtectedLayout>{pages[route] ?? <Navigate replace to="/app" />}</ProtectedLayout>;
 }
 
 export default function AuthenticatedApp() {
