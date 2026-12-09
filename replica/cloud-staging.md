@@ -40,7 +40,8 @@ O teste local `npm run test:invite:local` cobre TOTP AAL2, envio/captura via Mai
 
 ## Antes de produção
 
+- Validação local de dump e restauro PostgreSQL passou numa base temporária isolada: 20 tabelas públicas, 10 usuários Auth, 6 metadados Storage e 23 migrações tinham contagens iguais antes/depois. Isto não cobre os ficheiros binários do Storage, cifra `age`, envio S3 ou retenção.
 - Criar projeto de produção separado; o staging não deve receber dados reais de clientes.
 - Validar RLS e MFA com usuários cloud de cada papel.
-- Configurar backup externo e executar restauração em projeto isolado.
+- Configurar backup externo/S3 e executar ensaio completo de restauro, incluindo os ficheiros Storage.
 - Definir domínio, redirects, monitoramento, alertas e política de retenção.

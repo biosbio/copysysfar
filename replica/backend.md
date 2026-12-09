@@ -30,7 +30,7 @@
 - Configurar SMTP personalizado de Auth, publicar o frontend, substituir redirects e secrets de localhost pela URL pública e enviar um teste externo com destinatário escolhido.
 - Validar sincronização offline em terminais reais, rede intermitente e recuperação de dados de navegador.
 - Revisar RLS/autorização negativamente para cada papel, loja, RPC, Storage, relatório e exportação; lint não equivale a auditoria.
-- Configurar projeto de produção, destino S3 e políticas de backup; executar backup e ensaio de restauração em ambiente isolado.
+- Configurar projeto de produção, destino S3 e políticas de backup; completar ensaio de restauração com objetos Storage. O restore da base PostgreSQL foi validado numa base temporária local isolada.
 - Validar responsividade por rota/dispositivo e fluxo acessível por teclado.
 - Confirmar requisitos fiscais, privacidade e operação com piloto local.
 
