@@ -13,10 +13,14 @@ const initialUser = {
   tenantId: null,
   tenantName: null,
   brandColor: null,
+  secondaryColor: null,
   logoPath: null,
   lojaId: null,
   lojaNome: null,
   isPlatformAdmin: false,
+  mfaRequired: false,
+  mfaNeedsEnrollment: false,
+  mfaNeedsChallenge: false,
   loading: supabaseConfigured,
   needsOnboarding: false,
   profileError: null,
@@ -26,6 +30,20 @@ const validRoles = new Set<UserRole>(["owner", "admin", "manager", "pharmacist",
 
 function getRole(value: unknown): UserRole | null {
   return typeof value === "string" && validRoles.has(value as UserRole) ? value as UserRole : null;
+}
+
+async function getMfaAccess(required: boolean) {
+  if (!required) return { mfaRequired: false, mfaNeedsEnrollment: false, mfaNeedsChallenge: false };
+  const [factorsResult, assuranceResult] = await Promise.all([
+    supabase.auth.mfa.listFactors(),
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+  ]);
+  const hasVerifiedFactor = Boolean(factorsResult.data?.totp.some((factor) => factor.status === "verified"));
+  return {
+    mfaRequired: true,
+    mfaNeedsEnrollment: factorsResult.error ? true : !hasVerifiedFactor,
+    mfaNeedsChallenge: !factorsResult.error && hasVerifiedFactor && assuranceResult.data?.currentLevel !== "aal2",
+  };
 }
 
 export function UserProvider({ children }: { children: ReactNode }) {
@@ -62,13 +80,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
 
     if (!membership) {
-      setUser({ ...base, isPlatformAdmin: Boolean(platformAdmin), loading: false, needsOnboarding: !platformAdmin });
+      const isPlatformAdmin = Boolean(platformAdmin);
+      const mfaAccess = await getMfaAccess(isPlatformAdmin);
+      setUser({ ...base, isPlatformAdmin, ...mfaAccess, loading: false, needsOnboarding: !platformAdmin });
       return;
     }
 
     const [{ data: tenant, error: tenantError }, { data: branding, error: brandingError }] = await Promise.all([
       supabase.from("tenants").select("display_name").eq("id", membership.tenant_id).maybeSingle(),
-      supabase.from("tenant_branding").select("primary_color, logo_path").eq("tenant_id", membership.tenant_id).maybeSingle(),
+      supabase.from("tenant_branding").select("primary_color,secondary_color,logo_path").eq("tenant_id", membership.tenant_id).maybeSingle(),
     ]);
     const { data: store } = membership.store_id
       ? await supabase.from("stores").select("name").eq("id", membership.store_id).maybeSingle()
@@ -79,17 +99,23 @@ export function UserProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    const role = getRole(membership.role);
+    const isPlatformAdmin = Boolean(platformAdmin);
+    const mfaAccess = await getMfaAccess(isPlatformAdmin || role === "owner" || role === "admin");
+
     setUser({
       ...base,
       displayName: membership.display_name || base.displayName,
-      role: getRole(membership.role),
+      role,
       tenantId: membership.tenant_id,
       tenantName: tenant.display_name,
       brandColor: branding?.primary_color ?? null,
+      secondaryColor: branding?.secondary_color ?? null,
       logoPath: branding?.logo_path ?? null,
       lojaId: membership.store_id,
       lojaNome: store?.name ?? null,
-      isPlatformAdmin: Boolean(platformAdmin),
+      isPlatformAdmin,
+      ...mfaAccess,
       loading: false,
     });
   }, []);

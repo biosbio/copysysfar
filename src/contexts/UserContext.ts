@@ -10,10 +10,14 @@ export interface UserContextType {
   tenantId: string | null;
   tenantName: string | null;
   brandColor: string | null;
+  secondaryColor: string | null;
   logoPath: string | null;
   lojaId: string | null;
   lojaNome: string | null;
   isPlatformAdmin: boolean;
+  mfaRequired: boolean;
+  mfaNeedsEnrollment: boolean;
+  mfaNeedsChallenge: boolean;
   loading: boolean;
   needsOnboarding: boolean;
   profileError: string | null;

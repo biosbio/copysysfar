@@ -6,6 +6,8 @@ import { useUser } from "../contexts/AuthContext";
 import { useToast } from "../hooks/useToast";
 import { supabase } from "../lib/supabase";
 import type { UserRole } from "../contexts/UserContext";
+import TenantBrandingEditor from "../components/TenantBrandingEditor";
+import TenantDataExport from "../components/TenantDataExport";
 
 type Tenant = { id: string; display_name: string; slug: string };
 type StoreRecord = { id: string; name: string; code: string; tax_id: string | null; is_active: boolean };
@@ -247,6 +249,8 @@ export default function Gestao() {
 
       {selectedTenant && (
         <>
+          <TenantBrandingEditor canEdit={user.isPlatformAdmin || user.role === "owner"} onSaved={reloadTenantData} tenantId={selectedTenant.id} />
+          <TenantDataExport allowed={user.isPlatformAdmin || user.role === "owner"} tenantId={selectedTenant.id} tenantSlug={selectedTenant.slug} />
           <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-7">
             <div className="flex items-center gap-3"><Store className="text-emerald-800" size={22} /><h2 className="text-lg font-bold">Lojas de {selectedTenant.display_name}</h2></div>
             {canCreateStore && <form className="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto]" onSubmit={(event) => void createStore(event)}>

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { Box, LayoutDashboard, LogOut, Package, ReceiptText, Shield, Store, UserRound } from "lucide-react";
+import { Box, LayoutDashboard, LogOut, Package, ReceiptText, ScrollText, Shield, Store, UserRound, ChartNoAxesCombined } from "lucide-react";
 import { useUser } from "../contexts/AuthContext";
 import { UserProvider } from "../contexts/UserProvider";
 import { ToastProvider } from "../contexts/ToastProvider";
@@ -16,6 +16,8 @@ import CadastroProduto from "./CadastroProduto";
 import Onboarding from "./Onboarding";
 import Gestao from "./Gestao";
 import Vendas from "./Vendas";
+import Relatorios from "./Relatorios";
+import Auditoria from "./Auditoria";
 
 const baseNavItems = [
   { to: "/app", label: "Painel", icon: LayoutDashboard, end: true },
@@ -30,10 +32,27 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { toast } = useToast();
   const [signingOut, setSigningOut] = useState(false);
+  const [tenantLogo, setTenantLogo] = useState<{ path: string; url: string } | null>(null);
+  const tenantLogoUrl = user.logoPath && tenantLogo?.path === user.logoPath ? tenantLogo.url : null;
+  useEffect(() => {
+    let active = true;
+    const logoPath = user.logoPath;
+    if (!logoPath) return () => { active = false; };
+    void supabase.storage.from("tenant-branding").createSignedUrl(logoPath, 3600).then(({ data }) => {
+      if (active && data?.signedUrl) setTenantLogo({ path: logoPath, url: data.signedUrl });
+    });
+    return () => { active = false; };
+  }, [user.logoPath]);
   const navItems = [
     ...baseNavItems,
     ...(user.role && ["owner", "admin", "manager", "pharmacist", "cashier"].includes(user.role)
       ? [{ to: "/app/vendas", label: "Vendas", icon: ReceiptText, end: false }]
+      : []),
+    ...(user.role && ["owner", "admin", "manager"].includes(user.role)
+      ? [{ to: "/app/relatorios", label: "Relatórios", icon: ChartNoAxesCombined, end: false }]
+      : []),
+    ...(user.role === "owner" || user.isPlatformAdmin
+      ? [{ to: "/app/auditoria", label: "Auditoria", icon: ScrollText, end: false }]
       : []),
     ...(user.isPlatformAdmin
       ? [{ to: "/app/gestao", label: "Admin Geral", icon: Shield, end: false }]
@@ -46,6 +65,9 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
   if (!user.uid) return <Navigate replace state={{ from: location }} to="/login" />;
   if (user.profileError) return <main className="grid min-h-screen place-items-center p-6"><div className="max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"><p>{user.profileError}</p><button className="mt-4 font-bold underline" onClick={() => void user.refreshProfile()} type="button">Tentar novamente</button></div></main>;
   if (user.needsOnboarding && location.pathname !== "/app/onboarding") return <Navigate replace to="/app/onboarding" />;
+  if (user.mfaRequired && (user.mfaNeedsEnrollment || user.mfaNeedsChallenge) && location.pathname !== "/app/perfil") {
+    return <Navigate replace state={{ from: location }} to="/app/perfil?seguranca=mfa" />;
+  }
   if (user.tenantId && location.pathname === "/app/onboarding") return <Navigate replace to="/app" />;
 
   const handleSignOut = async () => {
@@ -61,13 +83,13 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b bg-white" style={{ borderBottomColor: user.secondaryColor ?? undefined }}>
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <Link className="text-lg font-extrabold tracking-tight" to="/">{user.tenantName || "FARMABIS"}</Link>
+          <Link className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight" style={{ color: user.brandColor ?? undefined }} to="/">{tenantLogoUrl && <img alt="" className="size-9 rounded-lg object-contain" src={tenantLogoUrl} />}<span>{user.tenantName || "FARMABIS"}</span></Link>
           <nav aria-label="Navegação do sistema" className="flex flex-wrap gap-1">
             {navItems.map(({ to, label, icon: Icon, end }) => {
               const active = end ? location.pathname === to : location.pathname.startsWith(to);
-              return <Link className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${active ? "bg-emerald-50 text-emerald-800" : "text-slate-600 hover:bg-slate-100"}`} key={to} to={to}><Icon aria-hidden="true" size={16} />{label}</Link>;
+              return <Link className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${active ? "bg-emerald-50 text-emerald-800" : "text-slate-600 hover:bg-slate-100"}`} key={to} style={active && user.brandColor ? { color: user.brandColor } : undefined} to={to}><Icon aria-hidden="true" size={16} />{label}</Link>;
             })}
           </nav>
           <button className="inline-flex items-center gap-2 self-start rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50 md:self-auto" disabled={signingOut} onClick={handleSignOut} type="button">
@@ -93,6 +115,12 @@ function AppRoutes() {
     "/app/pdv": <PDV />,
     "/app/vendas": ["owner", "admin", "manager", "pharmacist", "cashier"].includes(user.role ?? "")
       ? <Vendas />
+      : <Navigate replace to="/app" />,
+    "/app/relatorios": ["owner", "admin", "manager"].includes(user.role ?? "")
+      ? <Relatorios />
+      : <Navigate replace to="/app" />,
+    "/app/auditoria": (user.isPlatformAdmin || user.role === "owner")
+      ? <Auditoria />
       : <Navigate replace to="/app" />,
     "/app/perfil": <Perfil />,
     "/app/gestao": (user.isPlatformAdmin || user.role === "owner" || user.role === "admin")

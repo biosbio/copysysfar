@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FARMAFIS — Software de gestão para farmácias e drogarias</title>
+  <meta name="author" content="Lovable">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@Lovable">
+  <meta name="twitter:title" content="Lovable App">
+  <meta name="twitter:description" content="Gestão inteligente de Farmácias">
+  <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/wFdqguFbzJMvdbOk98LPQ96VWUz1/social-images/social-1776531643327-Capa.webp">
+  <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/wFdqguFbzJMvdbOk98LPQ96VWUz1/social-images/social-1776531643327-Capa.webp">
+  <meta name="description" content="Sistema completo para farmácias: PDV, controle de estoque, pagamento por PIX, multi-loja e gestão de equipe. Comece grátis hoje.">
+  <meta property="og:title" content="FARMAFIS — Gestão completa para sua farmácia">
+  <meta property="og:description" content="PDV, estoque, PIX e equipe em uma plataforma moderna feita para farmácias brasileiras.">
+  <link rel="modulepreload" href="/assets/index-CKh3eSci.js">
+  <link rel="modulepreload" href="/assets/index-DhiQ7hVt.js">
+  <link rel="modulepreload" href="/assets/Logo-B9fFES7Y.js">
+  <link rel="modulepreload" href="/assets/button-OddMI6l5.js">
+  <link rel="modulepreload" href="/assets/circle-check-Bg-l2tyH.js">
+  <link rel="modulepreload" href="/assets/arrow-right-DFridFQx.js">
+  <link rel="modulepreload" href="/assets/users-Bnlp0rm-.js">
+  <link rel="modulepreload" href="/assets/shield-check-fs-53VyU.js">
+  <link rel="modulepreload" href="/assets/lock-BCsZ3QUC.js">
+  <link rel="modulepreload" href="/assets/createLucideIcon-BWVLPaca.js">
+  <link rel="modulepreload" href="/assets/boxes-DR4p5_vf.js">
+  <link rel="modulepreload" href="/assets/qr-code-B_dcQo1Q.js">
+  <link rel="modulepreload" href="/assets/store-BVVx4ji4.js">
+  <link rel="modulepreload" href="/assets/mail-D1Yum_lw.js">
+  <link rel="modulepreload" href="/assets/phone-upR-drpn.js">
+  <link rel="modulepreload" href="/assets/index-D1tEAK1U.js">
+  <link rel="stylesheet" href="/assets/styles-DHf1o7Wy.css">
+  <script defer="" src="/__l5e/events.1851fa895e86309c.js" data-artifact-kind="dwl_content_hash" data-artifact-id="4fb5ab1266acf554e3746e17c7d705c8211f7a6a501dc823ea3d8358487bedf8" data-commit-sha="4cd8742b27b702c8d965a4c4b23266f94ec049a2" data-context-token="v1.eyJwcm9qZWN0X2lkIjoi bG92cF8za3gwaDk1azZtODJyYjM3amc3aGdrcWV2cyIsImFydGlmYWN0X2tpbmQiOiJkd2xfY29udGVudF9oYXNoIiwiYXJ0aWZhY3RfaWQiOiI0ZmI1YWIxMjY2YWNmNTU0ZTM3NDZlMTdjN2Q3MDVjODIxMWY3YTZhNTAxZGM4MjNlYTNkODM1ODQ4N2JlZGY4IiwiY29tbWl0X3NoYSI6IjRjZDg3NDJiMjdiNzAyYzhkOTY1YTRjNGIyMzI2NmY5NGVjMDQ5YTIiLCJleHAiOjE3OTkzNjAzMzR9.oDEQuYiNRON-611pBISrumP_ecsyaD3uKgub0LMp10U" data-autocapture="1" data-consent="1"></script>
+  <style>
+    :root {
+      --background: #fff;
+      --foreground: #18181b;
+      --muted-foreground: #71717a;
+      --primary: #eab308;
+      --primary-foreground: #18181b;
+      --accent: #f97316;
+      --card: #fff;
+      --border: #e5e5e7;
+      --success: #22c55e;
+      --info: #3b82f6;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --success-text: #16a34a;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1d4ed8;
+    }
+    
+    [data-theme='dark'] {
+      --background: #0a0a0b;
+      --foreground: #fafafa;
+      --muted-foreground: #a3a3a7;
+      --primary: #f5d30a;
+      --primary-foreground: #18181b;
+      --accent: #fb923c;
+      --card: #1a1a1f;
+      --border: #27272a;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      overflow-x: hidden;
+    }
+    
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .justify-between {
+      justify-content: space-between;
+    }
+    
+    .py-4 {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+    
+    .px-6 {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .md\:block {
+      display: none;
+    }
+    
+    @media (min-width: 768px) {
+      .md\:block {
+        display: block;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .md\:grid-cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .md\:grid-cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .md\:grid {
+        display: grid;
+      }
+    }
+    
+    /* Hero Section */
+    .relative {
+      position: relative;
+    }
+    
+    .bg-[image:var(--gradient-subtle)] {
+      background-image: var(--gradient-subtle);
+    }
+    
+    .absolute {
+      position: absolute;
+    }
+    
+    .top-0 {
+      top: 0;
+    }
+    
+    .left-1\/2 {
+      left: 50%;
+    }
+    
+    -translate-x-1\/2 {
+      transform: translateX(-50%);
+    }
+    
+    .z-10 {
+      z-index: 10;
+    }
+    
+    .grid {
+      display: grid;
+    }
+    
+    .grid-cols-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    
+    .grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .gap-6 {
+      gap: 1.5rem;
+    }
+    
+    .py-16 {
+      padding-top: 4rem;
+      padding-bottom: 4rem;
+    }
+    
+    .py-24 {
+      padding-top: 6rem;
+      padding-bottom: 6rem;
+    }
+    
+    .mx-auto {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .px-6 {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .md\:gap-12 {
+      gap: 3rem;
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .mb-6 {
+      margin-bottom: 1.5rem;
+    }
+    
+    .block {
+      display: block;
+    }
+    
+    .inline-flex {
+      display: inline-flex;
+    }
+    
+    .gap-2 {
+      gap: 0.5rem;
+    }
+    
+    .px-3 {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    
+    .py-1 {
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+    
+    .text-xs {
+      font-size: 0.75rem;
+    }
+    
+    .font-semibold {
+      font-weight: 600;
+    }
+    
+    .uppercase {
+      text-transform: uppercase;
+    }
+    
+    .tracking-wide {
+      letter-spacing: 0.025em;
+    }
+    
+    .bg-accent {
+      background-color: var(--accent);
+    }
+    
+    .text-accent-foreground {
+      color: var(--primary-foreground);
+    }
+    
+    .bg-primary {
+      background-color: var(--primary);
+    }
+    
+    .text-primary-foreground {
+      color: var(--primary-foreground);
+    }
+    
+    .rounded-full {
+      border-radius: 9999px;
+    }
+    
+    .text-foreground {
+      color: var(--foreground);
+    }
+    
+    .text-muted-foreground {
+      color: var(--muted-foreground);
+    }
+    
+    .text-success {
+      color: var(--success);
+    }
+    
+    .hover\:bg-primary:hover {
+      background-color: #f5d30a;
+    }
+    
+    .hover\:bg-accent:hover {
+      background-color: #fb923c;
+    }
+    
+    .focus-visible\:outline-none:focus-visible {
+      outline: none;
+    }
+    
+    .focus-visible\:ring-1:focus-visible {
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    
+    .focus-visible\:ring-ring:focus-visible {
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    
+    .disabled\:pointer-events-none:disabled {
+      pointer-events: none;
+    }
+    
+    .disabled\:opacity-50:disabled {
+      opacity: 0.5;
+    }
+    
+    [&_svg] {
+      pointer-events: none;
+    }
+    
+    [&_svg]:size-4 {
+      width: 1rem;
+      height: 1rem;
+    }
+    
+    [&_svg]:shrink-0 {
+      flex-shrink: 0;
+    }
+    
+    h1 {
+      font-size: 2.25rem;
+      line-height: 2.5rem;
+      font-weight: 700;
+    }
+    
+    @media (min-width: 768px) {
+      h1 {
+        font-size: 4rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      h1 {
+        font-size: 5rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1280px) {
+      h1 {
+        font-size: 6rem;
+        line-height: 1;
+      }
+    }
+    
+    .mt-1 {
+      margin-top: 0.25rem;
+    }
+    
+    .max-w-xl {
+      max-width: 36rem;
+    }
+    
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .text-lg {
+      font-size: 1.125rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-primary {
+      color: var(--primary);
+    }
+    
+    .bg-clip-text {
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    
+    .bg-[image:var(--gradient-primary)] {
+      background-image: var(--gradient-primary);
+    }
+    
+    .text-transparent {
+      color: transparent;
+    }
+    
+    .text-4xl {
+      font-size: 2.25rem;
+      line-height: 2.5rem;
+    }
+    
+    @media (min-width: 768px) {
+      .text-4xl {
+        font-size: 3rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .text-4xl {
+        font-size: 3.5rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1280px) {
+      .text-4xl {
+        font-size: 4rem;
+        line-height: 1;
+      }
+    }
+    
+    .text-5xl {
+      font-size: 3rem;
+      line-height: 1;
+    }
+    
+    @media (min-width: 768px) {
+      .text-5xl {
+        font-size: 3.5rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .text-5xl {
+        font-size: 4rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1280px) {
+      .text-5xl {
+        font-size: 4.5rem;
+        line-height: 1;
+      }
+    }
+    
+    .text-6xl {
+      font-size: 3.75rem;
+      line-height: 1;
+    }
+    
+    @media (min-width: 768px) {
+      .text-6xl {
+        font-size: 4.5rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .text-6xl {
+        font-size: 5rem;
+        line-height: 1;
+      }
+    }
+    
+    @media (min-width: 1280px) {
+      .text-6xl {
+        font-size: 6rem;
+        line-height: 1;
+      }
+    }
+    
+    .font-bold {
+      font-weight: 700;
+    }
+    
+    .leading-tight {
+      line-height: 1.25;
+    }
+    
+    .tracking-tight {
+      letter-spacing: -0.025em;
+    }
+    
+    .p-2 {
+      padding: 0.5rem;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-semibold {
+      font-weight: 600;
+    }
+    
+    .uppercase {
+      text-transform: uppercase;
+    }
+    
+    .text-muted-foreground {
+      color: var(--muted-foreground);
+    }
+    
+    .mt-4 {
+      margin-top: 1rem;
+    }
+    
+    .space-y-3 {
+      gap: 0.75rem;
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-primary {
+      color: var(--primary);
+    }
+    
+    .flex-col {
+      flex-direction: column;
+    }
+    
+    .leading-none {
+      line-height: 0;
+    }
+    
+    .tracking-wide {
+      letter-spacing: 0.025em;
+    }
+    
+    .pt-2 {
+      padding-top: 0.5rem;
+    }
+    
+    .pr-2 {
+      padding-right: 0.5rem;
+    }
+    
+    .bg-card {
+      background-color: var(--card);
+    }
+    
+    .border {
+      border-style: solid;
+    }
+    
+    .border-border {
+      border-color: var(--border);
+    }
+    
+    .border-y {
+      border-top-style: solid;
+      border-bottom-style: solid;
+    }
+    
+    .bg-card\/40 {
+      background-color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .bg-success\/15 {
+      background-color: rgba(34, 197, 94, 0.15);
+    }
+    
+    .bg-primary\/40 {
+      background-color: rgba(234, 179, 8, 0.4);
+    }
+    
+    .bg-primary\/20 {
+      background-color: rgba(234, 179, 8, 0.2);
+    }
+    
+    .bg-accent\/40 {
+      background-color: rgba(249, 115, 22, 0.4);
+    }
+    
+    .rounded-xl {
+      border-radius: 0.5rem;
+    }
+    
+    .overflow-hidden {
+      overflow: hidden;
+    }
+    
+    .shadow-[var(--shadow-elegant)] {
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .ring-1 {
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    
+    .ring-border {
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    
+    .p-4 {
+      padding: 1rem;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:justify-start {
+      justify-content: flex-start;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-foreground {
+      color: var(--foreground);
+    }
+    
+    .text-primary {
+      color: var(--primary);
+    }
+    
+    .text-muted-foreground {
+      color: var(--muted-foreground);
+    }
+    
+    .text-xs {
+      font-size: 0.75rem;
+    }
+    
+    .font-semibold {
+      font-weight: 600;
+    }
+    
+    .hover\:bg-accent:hover {
+      background-color: #fb923c;
+    }
+    
+    .hover\:bg-primary\/90:hover {
+      background-color: rgba(234, 179, 8, 0.9);
+    }
+    
+    .shadow {
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    
+    .shadow-\[var\(--shadow-soft\)\] {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    .shadow-elegant {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    .mt-8 {
+      margin-top: 2rem;
+    }
+    
+    .grid {
+      display: grid;
+    }
+    
+    .grid-cols-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    
+    .grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-foreground {
+      color: var(--foreground);
+    }
+    
+    .text-success {
+      color: var(--success);
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .space-y-3 {
+      gap: 0.75rem;
+    }
+    
+    .mt-8 {
+      margin-top: 2rem;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:justify-start {
+      justify-content: flex-start;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-foreground {
+      color: var(--foreground);
+    }
+    
+    .text-success {
+      color: var(--success);
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .space-y-3 {
+      gap: 0.75rem;
+    }
+    
+    .mt-8 {
+      margin-top: 2rem;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:justify-start {
+      justify-content: flex-start;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-foreground {
+      color: var(--foreground);
+    }
+    
+    .text-success {
+      color: var(--success);
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .space-y-3 {
+      gap: 0.75rem;
+    }
+    
+    .mt-8 {
+      margin-top: 2rem;
+    }
+    
+    .relative {
+      position: relative;
+    }
+    
+    .grid {
+      display: grid;
+    }
+    
+    .grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .gap-6 {
+      gap: 1.5rem;
+    }
+    
+    .py-16 {
+      padding-top: 4rem;
+      padding-bottom: 4rem;
+    }
+    
+    .py-24 {
+      padding-top: 6rem;
+      padding-bottom: 6rem;
+    }
+    
+    .mx-auto {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .px-6 {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .md\:gap-12 {
+      gap: 3rem;
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .block {
+      display: block;
+    }
+    
+    .inline-flex {
+      display: inline-flex;
+    }
+    
+    .gap-2 {
+      gap: 0.5rem;
+    }
+    
+    .px-3 {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    
+    .py-1 {
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+    
+    .text-xs {
+      font-size: 0.75rem;
+    }
+    
+    .font-semibold {
+      font-weight: 600;
+    }
+    
+    .uppercase {
+      text-transform: uppercase;
+    }
+    
+    .tracking-wide {
+      letter-spacing: 0.025em;
+    }
+    
+    .pt-2 {
+      padding-top: 0.5rem;
+    }
+    
+    .pr-2 {
+      padding-right: 0.5rem;
+    }
+    
+    .bg-card {
+      background-color: var(--card);
+    }
+    
+    .border {
+      border-style: solid;
+    }
+    
+    .border-border {
+      border-color: var(--border);
+    }
+    
+    .border-y {
+      border-top-style: solid;
+      border-bottom-style: solid;
+    }
+    
+    .bg-card\/40 {
+      background-color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .bg-success\/15 {
+      background-color: rgba(34, 197, 94, 0.15);
+    }
+    
+    .bg-primary\/40 {
+      background-color: rgba(234, 179, 8, 0.4);
+    }
+    
+    .bg-primary\/20 {
+      background-color: rgba(234, 179, 8, 0.2);
+    }
+    
+    .bg-accent\/40 {
+      background-color: rgba(249, 115, 22, 0.4);
+    }
+    
+    .rounded-xl {
+      border-radius: 0.5rem;
+    }
+    
+    .overflow-hidden {
+      overflow: hidden;
+    }
+    
+    .shadow-[var\(--shadow-elegant\)] {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    .ring-1 {
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    
+    .ring-border {
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    
+    .p-4 {
+      padding: 1rem;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:justify-start {
+      justify-content: flex-start;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-foreground {
+      color: var(--foreground);
+    }
+    
+    .text-success {
+      color: var(--success);
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .space-y-3 {
+      gap: 0.75rem;
+    }
+    
+    .mt-8 {
+      margin-top: 2rem;
+    }
+    
+    .relative {
+      position: relative;
+    }
+    
+    .grid {
+      display: grid;
+    }
+    
+    .grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .gap-6 {
+      gap: 1.5rem;
+    }
+    
+    .py-16 {
+      padding-top: 4rem;
+      padding-bottom: 4rem;
+    }
+    
+    .py-24 {
+      padding-top: 6rem;
+      padding-bottom: 6rem;
+    }
+    
+    .mx-auto {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .px-6 {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .md\:gap-12 {
+      gap: 3rem;
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .block {
+      display: block;
+    }
+    
+    .inline-flex {
+      display: inline-flex;
+    }
+    
+    .gap-2 {
+      gap: 0.5rem;
+    }
+    
+    .px-3 {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    
+    .py-1 {
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+    
+    .text-xs {
+      font-size: 0.75rem;
+    }
+    
+    .font-semibold {
+      font-weight: 600;
+    }
+    
+    .uppercase {
+      text-transform: uppercase;
+    }
+    
+    .tracking-wide {
+      letter-spacing: 0.025em;
+    }
+    
+    .pt-2 {
+      padding-top: 0.5rem;
+    }
+    
+    .pr-2 {
+      padding-right: 0.5rem;
+    }
+    
+    .bg-card {
+      background-color: var(--card);
+    }
+    
+    .border {
+      border-style: solid;
+    }
+    
+    .border-border {
+      border-color: var(--border);
+    }
+    
+    .border-y {
+      border-top-style: solid;
+      border-bottom-style: solid;
+    }
+    
+    .bg-card\/40 {
+      background-color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .bg-success\/15 {
+      background-color: rgba(34, 197, 94, 0.15);
+    }
+    
+    .bg-primary\/40 {
+      background-color: rgba(234, 179, 8, 0.4);
+    }
+    
+    .bg-primary\/20 {
+      background-color: rgba(234, 179, 8, 0.2);
+    }
+    
+    .bg-accent\/40 {
+      background-color: rgba(249, 115, 22, 0.4);
+    }
+    
+    .rounded-xl {
+      border-radius: 0.5rem;
+    }
+    
+    .overflow-hidden {
+      overflow: hidden;
+    }
+    
+    .shadow-[var\(--shadow-elegant\)] {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    .ring-1 {
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    
+    .ring-border {
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    
+    .p-4 {
+      padding: 1rem;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    .gap-3 {
+      gap: 0.75rem;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .md\:justify-start {
+      justify-content: flex-start;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
+    
+    .font-medium {
+      font-weight: 500;
+    }
+    
+    .text-foreground {
+      color: var(--foreground);
+    }
+    
+    .text-success {
+      color: var(--success);
+    }
+    
+    .mt-6 {
+      margin-top: 1.5rem;
+    }
+    
+    .space-y-3 {
+      gap: 0.75rem;
+    }
+    
+    .mt-8 {
+      margin-top: 2rem;
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-40 bg-background/85 backdrop-blur border-b border-border">
+    <div class="container mx-auto flex items-center justify-between px-6 py-4">
+      <div class="flex items-center gap-2.5">
+        <img src="/assets/logo-FARMABIS.png" alt="FARMAFIS" width="40" height="40" class="object-contain">
+        <div class="flex flex-col leading-none">
+          <span class="text-xl font-bold tracking-tight">
+            <span class="text-foreground">FARMA</span><span class="text-primary">FIS</span>
+          </span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#funcionalidades" class="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">Funcionalidades</a>
+        <a href="#beneficios" class="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">Benefícios</a>
+        <a href="#planos" class="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">Planos</a>
+        <a href="#contato" class="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">Contato</a>
+      </nav>
+      <div class="flex gap-2">
+        <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2">Entrar</button>
+        <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2 shadow-[var(--shadow-soft)]">Escolher plano</button>
+      </div>
+    </div>
+  </header>
+  
+  <section class="relative overflow-hidden bg-[image:var(--gradient-subtle)]">
+    <div class="absolute -top-20 -left-20 h-96 w-96 rounded-full bg-primary/20 blur-3xl"></div>
+    <div class="absolute top-40 -right-20 h-96 w-96 rounded-full bg-accent/40 blur-3xl"></div>
+    <div class="container mx-auto grid lg:grid-cols-2 gap-12 items-center px-6 py-16 md:py-24">
+      <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs font-semibold uppercase tracking-wide">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-3.5 w-3.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg> Multi-loja • Sem instalação
+        </span>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mt-6 leading-tight tracking-tight">O software completo para<!-- --> <span class="bg-clip-text text-transparent bg-[image:var(--gradient-primary)]">farmácias e drogarias</span></h1>
+        <p class="text-lg text-muted-foreground mt-6 max-w-xl">Junte-se às farmácias que já usam o <strong class="text-foreground">FARMAFIS</strong> para vender mais, controlar o estoque e receber por PIX em segundos — tudo em uma plataforma simples e segura.</p>
+        <div class="flex flex-wrap items-center gap-3 mt-8">
+          <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-10 rounded-md px-8 shadow-[var(--shadow-elegant)]">Ver planos e começar <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right ml-1 h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+          <button class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-10 rounded-md px-8">Já tem conta</button>
+        </div>
+        <ul class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
+          <li class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <!-- -->Sem cartão de crédito
+          </li>
+          <li class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <!-- -->Configure em minutos
+          </li>
+          <li class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <!-- -->Suporte em português
+          </li>
+          <li class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <!-- -->Dados protegidos
+          </li>
+        </ul>
+      </div>
+      <div class="relative">
+        <div class="relative rounded-2xl overflow-hidden shadow-[var(--shadow-elegant)] ring-1 ring-border">
+          <img src="/assets/hero-pharmacist-FARMAFIS.jpg" alt="Farmacêutica sorrindo em farmácia moderna usando o sistema FARMAFIS" width="1536" height="1024" class="w-full h-auto object-cover">
+        </div>
+        <div class="absolute -bottom-6 -left-6 hidden md:flex items-center gap-3 bg-card border border-border rounded-xl p-4 shadow-[var(--shadow-soft)]">
+          <div class="p-2.5 rounded-lg bg-success/15 text-success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-5 w-5" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-foreground">Venda finalizada</p>
+            <p class="text-xs text-muted-foreground">PIX recebido em 2s</p>
+          </div>
+        </div>
+        <div class="absolute -top-6 -right-6 hidden md:flex items-center gap-3 bg-card border border-border rounded-xl p-4 shadow-[var(--shadow-soft)]">
+          <div class="p-2.5 rounded-lg bg-[image:var(--gradient-primary)] text-primary-foreground">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column h-5 w-5" aria-hidden="true">
+              <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+              <path d="M18 17V9"></path>
+              <path d="M13 17V5"></path>
+              <path d="M8 17v-3"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-foreground">+38% vendas</p>
+            <p class="text-xs text-muted-foreground">no primeiro mês</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section class="border-y border-border bg-card/40">
+    <div class="container mx-auto px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="flex items-center gap-3 justify-center md:justify-start">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check h-5 w-5 text-primary" aria-hidden="true">
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <span class="text-sm font-medium text-foreground/80">Dados criptografados</span>
+      </div>
+      <div class="flex items-center gap-3 justify-center md:justify-start">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock h-5 w-5 text-primary" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+        <span class="text-sm font-medium text-foreground/80">Disponível 24/7</span>
+      </div>
+      <div class="flex items-center gap-3 justify-center md:justify-start">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-smartphone h-5 w-5 text-primary" aria-hidden="true">
+          <rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect>
+          <path d="M12 18h.01"></path>
+        </svg>
+        <span class="text-sm font-medium text-foreground/80">Funciona em qualquer dispositivo</span>
+      </div>
+      <div class="flex items-center gap-3 justify-center md:justify-start">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lock h-5 w-5 text-primary" aria-hidden="true">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span class="text-sm font-medium text-foreground/80">Acesso por perfil (RBAC)</span>
+      </div>
+    </div>
+  </section>
+  
+  <section id="funcionalidades" class="py-16 md:py-24">
+    <div class="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs font-semibold uppercase tracking-wide">PDV ágil</span>
+        <h2 class="text-3xl md:text-4xl font-bold text-foreground mt-4 leading-tight tracking-tight">Venda em segundos com um PDV pensado para sua rotina</h2>
+        <p class="text-muted-foreground mt-4 text-lg">Busca rápida por código de barras, carrinho intuitivo, envio direto para o caixa e total controle do estoque a cada venda. Vendedor e caixa trabalham juntos, sem retrabalho.</p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-5 w-5 text-success mt-0.5 shrink-0" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span class="text-foreground/90">Leitor de código de barras integrado</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-5 w-5 text-success mt-0.5 shrink-0" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span class="text-foreground/90">Pré-venda enviada ao caixa em tempo real</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-5 w-5 text-success mt-0.5 shrink-0" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span class="text-foreground/90">Integração com fornecedores</span>
+          </li>
+        </ul>
+      </div>
+      <div class="space-y-3 text-sm text-muted-foreground">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-foreground">Gerencie múltiplas lojas</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-foreground">Controle de estoque em tempo real</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-foreground">Relatórios completos</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-foreground">Integração PIX</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section id="beneficios" class="py-16 md:py-24">
+    <div class="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs font-semibold uppercase tracking-wide">Multi-loja</span>
+        <h2 class="text-3xl md:text-4xl font-bold text-foreground mt-4 leading-tight tracking-tight">Expanda seu negócio sem complicações</h2>
+        <p class="text-muted-foreground mt-4 text-lg">Gerencie todas as suas lojas em um único painel, com sincronização de estoque e relatórios consolidados. Adicione novos pontos de venda em minutos.</p>
+        <ul class="mt-6 space-y-3">
+          <li class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-5 w-5 text-success mt-0.5 shrink-0" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span class="text-foreground/90">Gerencie múltiplas lojas</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-5 w-5 text-success mt-0.5 shrink-0" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span class="text-foreground/90">Sincronização de estoque</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-5 w-5 text-success mt-0.5 shrink-0" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span class="text-foreground/90">Relatórios consolidados</span>
+          </li>
+        </ul>
+      </div>
+      <div class="space-y-3 text-sm text-muted-foreground">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-foreground">Integração com mercado livre</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-foreground">Integração com delivery</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4 w-4 text-success" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span class="text-foreground">Backup automático</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <footer id="contato" class="py-12 md:py-20 bg-background/50">
+    <div class="container mx-auto px-6 text-center">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mx-auto max-w-2xl">
+        <div>
+          <h3 class="text-xl font-bold text-foreground mb-4">FARMAFIS</h3>
+          <p class="text-muted-foreground text-sm">Sistema completo para gestão de farmácias e drogarias</p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-foreground mb-4">Produto</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Funcionalidades</a></li>
+            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Integrações</a></li>
+            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Planos</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-foreground mb-4">Empresa</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Sobre</a></li>
+            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Carreiras</a></li>
+            <li><a href="#" class="text-muted-foreground hover:text-primary transition-colors">Contato</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-8 pt-8 border-t border-border text-center text-sm text-muted-foreground">
+        <p>2024 FARMAFIS. Todos os direitos reservados.</p>
+      </div>
+    </div>
+  </footer>
+  
+  <script>
+    // Simple toast notification system
+    document.addEventListener('DOMContentLoaded', function() {
+      const toaster = document.createElement('div');
+      toaster.setAttribute('data-sonner-toaster', '');
+      toaster.setAttribute('dir', 'ltr');
+      toaster.style.width = '320px';
+      document.body.appendChild(toaster);
+      
+      window.showToast = function(title, description, type = 'info') {
+        const toast = document.createElement('div');
+        toast.setAttribute('data-sonner-toast', '');
+        toast.setAttribute('data-type', type);
+        toast.setAttribute('data-styled', 'true');
+        toast.setAttribute('data-y-position', 'top');
+        toast.innerHTML = `
+          <svg data-icon xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <div data-title class="font-medium line-clamp-1">${title}</div>
+          <div data-description class="line-clamp-2">${description}</div>
+          <button data-button class="mt-2">OK</button>
+        `;
+        toaster.appendChild(toast);
+        
+        // Trigger animation
+        requestAnimationFrame(() => {
+          toast.setAttribute('data-mounted', 'true');
+        });
+        
+        setTimeout(() => {
+          toast.setAttribute('data-removed', 'true');
+          setTimeout(() => toaster.removeChild(toast), 300);
+        }, 5000);
+      };
+    });
+  </script>
+</body>
+</html>
