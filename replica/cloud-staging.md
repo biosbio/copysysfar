@@ -40,9 +40,9 @@ O teste local `npm run test:invite:local` cobre TOTP AAL2, envio/captura via Mai
 
 ## Antes de produção
 
-- Um dump custom foi restaurado numa base temporária local com o superusuário interno `supabase_admin` e as contagens de tabelas públicas, Auth, metadados Storage e migrações coincidiram. Com o usuário normal `postgres`, o restore falhou ao criar uma função do schema `realtime` (`permission denied to set parameter log_min_messages`). Portanto, o script atual ainda não foi validado para restauração cloud.
+- A restauração foi alterada para o fluxo lógico suportado pela CLI Supabase: exportar roles, schema e data separadamente e aplicar por `psql`. A validação local foi concluída numa base temporária com `supabase_admin`; 20 tabelas públicas, 10 utilizadores Auth e 6 metadados `storage.objects` coincidiram com a origem. O dump custom bruto foi abandonado porque contém funções geridas de `realtime` que falham quando restauradas com privilégios normais.
 - Restauro lógico de banco não recupera os ficheiros binários do Storage; a rotina precisa validar o envio dos objetos separadamente. Ver [backup e restore da Supabase](https://supabase.com/docs/guides/platform/backups) e [migração/restore](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
 - Criar projeto de produção separado; o staging não deve receber dados reais de clientes.
 - Validar RLS e MFA com usuários cloud de cada papel.
-- Rever a estratégia de restore para o papel disponível em projetos geridos; validar backup cifrado/retention S3 e executar ensaio completo, incluindo ficheiros Storage.
+- Executar o restore lógico num projeto cloud isolado, confirmar autenticação/RLS e links de Storage; validar objetos binários, cifra `age`, retention e RPO/RTO quando o destino S3 estiver configurado.
 - Definir domínio, redirects, monitoramento, alertas e política de retenção.

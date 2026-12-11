@@ -18,7 +18,7 @@ foreach ($name in $required) {
   if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { throw "Missing required environment variable: $name" }
 }
 
-foreach ($tool in @('pg_dump', 'age', 'aws', 'tar')) {
+foreach ($tool in @('npx', 'age', 'aws', 'tar')) {
   if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Required tool not found in PATH: $tool" }
 }
 
@@ -50,9 +50,17 @@ $env:AWS_SHARED_CREDENTIALS_FILE = $credentialsPath
 $env:AWS_CONFIG_FILE = $configPath
 
 try {
-  $dumpPath = Join-Path $dataRoot 'database.dump'
-  & pg_dump --format=custom --no-owner --no-acl --file $dumpPath $env:FARMABIS_BACKUP_DATABASE_URL
-  if ($LASTEXITCODE -ne 0) { throw 'pg_dump failed' }
+  # Use Supabase's supported logical export. A raw pg_dump includes managed
+  # schemas (notably realtime) that cannot be restored with a normal DB role.
+  $rolesPath = Join-Path $dataRoot 'roles.sql'
+  $schemaPath = Join-Path $dataRoot 'schema.sql'
+  $databasePath = Join-Path $dataRoot 'data.sql'
+  & npx --no-install supabase db dump --db-url $env:FARMABIS_BACKUP_DATABASE_URL --file $rolesPath --role-only
+  if ($LASTEXITCODE -ne 0) { throw 'Supabase role export failed' }
+  & npx --no-install supabase db dump --db-url $env:FARMABIS_BACKUP_DATABASE_URL --file $schemaPath
+  if ($LASTEXITCODE -ne 0) { throw 'Supabase schema export failed' }
+  & npx --no-install supabase db dump --db-url $env:FARMABIS_BACKUP_DATABASE_URL --file $databasePath --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes
+  if ($LASTEXITCODE -ne 0) { throw 'Supabase data export failed' }
 
   foreach ($storageBucket in @('product-images', 'tenant-branding')) {
     $targetPath = Join-Path $storageRoot $storageBucket

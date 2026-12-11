@@ -19,7 +19,7 @@ Revisão: 2026-12-09. O código foi revisto contra migrations, telas e scripts. 
 3. **Responsividade — validada em Chromium, pendente em hardware.** axe e overflow foram verificados na landing em 360/390/768/1280 px e em 9 rotas autenticadas em 375/768 px. Falta teclado/leitor de ecrã, zoom e conferência em telefones/tablets reais.
 4. **PDV offline — fluxo principal aprovado localmente; conflito parcial.** E2E provou catálogo cacheado, venda enfileirada, persistência após reload offline e uma única sincronização ao reconectar. IndexedDB mantém estado por tenant/loja e sinaliza divergências para revisão. Falta decisão gerencial para resolver/cancelar divergências sem perder reconciliação de caixa/stock, além de rede intermitente prolongada e recuperação/atualização em dispositivos reais.
 5. **Supabase cloud — parcial.** Staging foi criado e migrado em Paris; o modo Vite `sasfarma` aponta para ele e a função de convites está implantada. Produção separada, URL pública, redirects de Auth, SMTP e validação de políticas com usuários cloud ainda faltam.
-6. **Backups/restauro — parcial.** Dump PostgreSQL custom foi restaurado numa base temporária local com o superusuário do container; com o usuário `postgres` normal, a restauração falhou numa função interna de `realtime`. A estratégia de restore cloud precisa ser revista. Também faltam validar ficheiros Storage, cifra `age`, upload/retention S3 e ensaio completo; faltam destino e credenciais externos.
+6. **Backups/restauro — scripts corrigidos e restore lógico validado localmente.** O backup agora usa `supabase db dump` em três ficheiros (`roles.sql`, `schema.sql`, `data.sql`), evitando tentar restaurar funções internas de `realtime`. Os três foram restaurados numa base Supabase local temporária com `supabase_admin`; contagens conferidas: 20 tabelas públicas, 10 utilizadores Auth e 6 registos `storage.objects`, iguais à origem. A cópia dos ficheiros binários, cifra `age`, upload/retention S3 e ensaio completo cloud continuam pendentes por falta de destino e credenciais externos.
 ## Preparação adicional antes de produção
 
 - Lint local não substitui testes de autorização, revisão MFA/email em staging, análise de uploads, alertas e ensaio do plano de incidentes.
@@ -47,7 +47,7 @@ Revisão: 2026-12-09. O código foi revisto contra migrations, telas e scripts. 
 
 1. Configurar SMTP de Auth, publicar o frontend e trocar Site URL, redirects e `APP_URL`/`APP_ALLOWED_ORIGINS` de localhost pela origem pública; validar convite com um usuário real. Migrations e Edge Function já estão implantadas.
 2. Executar matriz de autorização com contas de cada papel e tenants/lojas distintos; cobrir tabelas, RPCs, Storage e exports.
-3. Configurar o bucket e as credenciais S3 e destinatário público `age`; rodar cópia, restaurar em banco isolado e medir RPO/RTO.
+3. Configurar o bucket S3 e credenciais, bem como o destinatário `age`; executar o workflow diário, testar cópia dos ficheiros Storage e restaurar em projeto isolado para medir RPO/RTO.
 4. Verificar POS offline e responsividade em dispositivos reais e registar os resultados.
 5. Confirmar requisitos fiscais, privacidade e fluxo operacional com a farmácia piloto.
 

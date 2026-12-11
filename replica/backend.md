@@ -30,7 +30,7 @@
 - Configurar SMTP personalizado de Auth, publicar o frontend, substituir redirects e secrets de localhost pela URL pública e enviar um teste externo com destinatário escolhido.
 - Validar sincronização offline em terminais reais, rede intermitente e recuperação de dados de navegador.
 - Revisar RLS/autorização negativamente para cada papel, loja, RPC, Storage, relatório e exportação; lint não equivale a auditoria.
-- Configurar projeto de produção, destino S3 e políticas de backup; rever o restore para o papel de banco disponível no Supabase gerido e completar ensaio com objetos Storage. O restore local só passou com o superusuário interno do container; usando `postgres`, falhou numa função de `realtime`.
+- O backup/restore foi alterado para dumps lógicos Supabase (roles, schema e data); o restore local foi validado numa base temporária com contagens de aplicação, Auth e metadados Storage coincidentes. Falta ensaiar num projeto cloud isolado e validar os ficheiros binários Storage, cifra `age`, destino S3 e retenção.
 - Validar responsividade por rota/dispositivo e fluxo acessível por teclado.
 - Confirmar requisitos fiscais, privacidade e operação com piloto local.
 

@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 foreach ($path in @($EncryptedBackupPath, $AgeIdentityFile)) {
   if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "File not found: $path" }
 }
-foreach ($tool in @('age', 'tar', 'pg_restore')) {
+foreach ($tool in @('age', 'tar', 'psql')) {
   if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Required tool not found in PATH: $tool" }
 }
 
@@ -23,8 +23,12 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Backup decryption failed' }
   & tar -xzf $archivePath -C $payloadPath
   if ($LASTEXITCODE -ne 0) { throw 'Backup archive extraction failed' }
-  $dumpPath = Join-Path $payloadPath 'database.dump'
-  if (-not (Test-Path -LiteralPath $dumpPath -PathType Leaf)) { throw 'Database dump was not found in the archive' }
+  $rolesPath = Join-Path $payloadPath 'roles.sql'
+  $schemaPath = Join-Path $payloadPath 'schema.sql'
+  $databasePath = Join-Path $payloadPath 'data.sql'
+  foreach ($path in @($rolesPath, $schemaPath, $databasePath)) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Logical database dump component is missing: $(Split-Path -Leaf $path)" }
+  }
 
   if ($RestoreStorage) {
     foreach ($name in @('FARMABIS_STORAGE_S3_ENDPOINT', 'FARMABIS_STORAGE_ACCESS_KEY_ID', 'FARMABIS_STORAGE_SECRET_ACCESS_KEY')) {
@@ -33,9 +37,11 @@ try {
     if (-not (Get-Command aws -ErrorAction SilentlyContinue)) { throw 'Required tool not found in PATH: aws' }
   }
 
-  if ($PSCmdlet.ShouldProcess($TargetDatabaseUrl, 'Restore into an empty isolated database')) {
-    & pg_restore --exit-on-error --no-owner --no-acl --dbname $TargetDatabaseUrl $dumpPath
-    if ($LASTEXITCODE -ne 0) { throw 'Database restore failed; inspect the isolated target before retrying' }
+  if ($PSCmdlet.ShouldProcess($TargetDatabaseUrl, 'Restore into a dedicated Supabase project')) {
+    # Supabase-managed projects already contain platform schemas. The CLI dump
+    # excludes them; restore the app roles/schema/data with the supported psql flow.
+    & psql --single-transaction --variable ON_ERROR_STOP=1 --file $rolesPath --file $schemaPath --command 'SET session_replication_role = replica' --file $databasePath --dbname $TargetDatabaseUrl
+    if ($LASTEXITCODE -ne 0) { throw 'Database restore failed; inspect the dedicated target before retrying' }
     if ($RestoreStorage) {
       $credentialsPath = Join-Path $tempRoot 'aws-credentials'
       $configPath = Join-Path $tempRoot 'aws-config'

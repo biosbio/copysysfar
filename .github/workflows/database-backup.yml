@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - name: Install PostgreSQL client, age and AWS CLI
         run: |
           sudo apt-get update
@@ -28,6 +32,8 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update
           sudo apt-get install -y age awscli postgresql-client-17
+      - name: Install project CLI
+        run: npm ci
       - name: Create and upload encrypted backup
         shell: pwsh
         env:
